@@ -82,18 +82,18 @@ export default function DashboardHeader({
         <div className="flex items-center gap-2">
           <div className="relative flex items-center justify-center h-7 w-7">
             <motion.div
-              className="absolute inset-0 rounded-full bg-[#00d4ff]/10"
+              className="absolute inset-0 rounded-full bg-[#00f2ff]/10"
               animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
               transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
             />
-            <svg viewBox="0 0 24 24" className="relative h-4 w-4 text-[#00d4ff]" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <svg viewBox="0 0 24 24" className="relative h-4 w-4 text-[#00f2ff]" fill="none" stroke="currentColor" strokeWidth="1.5">
               <circle cx="12" cy="12" r="10" />
               <ellipse cx="12" cy="12" rx="10" ry="4" />
               <line x1="12" y1="2" x2="12" y2="22" />
             </svg>
           </div>
           <h1 className="text-base font-bold tracking-tight text-white text-glow-blue">
-            GeoPulse
+            GeoPulse<span className="text-[8px] font-mono text-[#00f2ff]/30 ml-1 tracking-wider">v2.1</span>
           </h1>
         </div>
 
@@ -114,8 +114,8 @@ export default function DashboardHeader({
           onClick={onToggleFilters}
           className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[10px] font-mono tracking-wider transition-all ${
             filtersOpen
-              ? 'border-cyan-500/30 text-cyan-400 bg-cyan-500/5'
-              : 'border-white/[0.08] text-slate-500 hover:border-cyan-500/30 hover:text-cyan-400'
+              ? 'border-[#00f2ff]/25 text-[#00f2ff] bg-[#00f2ff]/5'
+              : 'border-white/[0.08] text-slate-500 hover:border-[#00f2ff]/25 hover:text-[#00f2ff]'
           }`}
         >
           <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.3">
@@ -123,7 +123,7 @@ export default function DashboardHeader({
           </svg>
           FILTERS
           {activeFilterCount > 0 && (
-            <span className="ml-1 px-1 py-0 text-[8px] bg-cyan-500/20 text-cyan-400 rounded">
+            <span className="ml-1 px-1 py-0 text-[8px] bg-[#00f2ff]/15 text-[#00f2ff] rounded">
               {activeFilterCount}
             </span>
           )}
@@ -145,12 +145,12 @@ export default function DashboardHeader({
               {isActive && (
                 <motion.div
                   layoutId="activeTabBg"
-                  className="absolute inset-0 rounded-lg bg-white/[0.06] border border-cyan-500/20"
+                  className="absolute inset-0 rounded-lg bg-white/[0.06] border border-[#00f2ff]/15"
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 />
               )}
               <span className="relative z-10 flex items-center gap-1.5">
-                <span className={isActive ? 'text-cyan-400' : 'text-slate-600'}>{TAB_ICONS[tab.id]}</span>
+                <span className={isActive ? 'text-[#00f2ff]' : 'text-slate-600'}>{TAB_ICONS[tab.id]}</span>
                 {tab.label}
               </span>
             </button>

@@ -36,6 +36,7 @@ export default function SignalCard({ signal, index }: SignalCardProps) {
         borderColor: `${color}20`,
       }}
     >
+      <div className="absolute top-0 left-0 right-0 h-px data-flow" />
       {/* Header row */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
@@ -82,7 +83,7 @@ export default function SignalCard({ signal, index }: SignalCardProps) {
 
       {/* AI Analysis */}
       <div className="mb-3">
-        <span className="text-[9px] font-mono text-cyan-400 tracking-wider uppercase block mb-1">
+        <span className="text-[9px] font-mono text-[#00f2ff] tracking-wider uppercase block mb-1">
           AI Analysis
         </span>
         <p className="text-[11px] text-slate-300 leading-relaxed">{signal.analysis}</p>

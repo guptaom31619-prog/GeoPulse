@@ -25,19 +25,19 @@ export default function AssetSelector({ assets, selected, onSelect }: AssetSelec
             onClick={() => onSelect(asset.symbol)}
             className={`relative flex-1 px-3 py-2 rounded-lg border transition-all ${
               isActive
-                ? 'bg-white/[0.05] border-cyan-500/30'
+                ? 'bg-white/[0.05] border-[#00f2ff]/20'
                 : 'border-white/[0.06] hover:border-white/[0.12] hover:bg-white/[0.02]'
             }`}
           >
             {isActive && (
               <motion.div
                 layoutId="asset-selector"
-                className="absolute inset-0 rounded-lg border border-cyan-500/30 bg-cyan-500/5"
+                className="absolute inset-0 rounded-lg border border-[#00f2ff]/20 bg-[#00f2ff]/5"
                 transition={{ type: 'spring', stiffness: 400, damping: 30 }}
               />
             )}
             <div className="relative flex items-center justify-between">
-              <span className={`text-[10px] font-mono tracking-wider ${isActive ? 'text-cyan-400' : 'text-slate-500'}`}>
+              <span className={`text-[10px] font-mono tracking-wider ${isActive ? 'text-[#00f2ff]' : 'text-slate-500'}`}>
                 {asset.name.toUpperCase()}
               </span>
               <span className="text-[11px] font-bold font-mono" style={{ color }}>

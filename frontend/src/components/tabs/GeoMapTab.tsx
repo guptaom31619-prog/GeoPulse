@@ -140,7 +140,7 @@ export default function GeoMapTab({
               {COUNTRY_TO_REGION[hoveredCountry] && (
                 <div className="flex items-center gap-2 mt-0.5">
                   <span className="text-[10px] text-slate-500">{COUNTRY_TO_REGION[hoveredCountry]}</span>
-                  <span className="text-[10px] font-mono text-cyan-400 tabular-nums">
+                  <span className="text-[10px] font-mono text-[#00f2ff] tabular-nums">
                     GTI {gtiMap[COUNTRY_TO_REGION[hoveredCountry]]?.toFixed(0) ?? '--'}
                   </span>
                 </div>
@@ -166,15 +166,15 @@ export default function GeoMapTab({
                     <Geography
                       key={geo.rsmKey}
                       geography={geo}
-                      fill={isSelected ? 'rgba(0,212,255,0.35)' : gtiColor(gti)}
-                      stroke={isSelected ? 'rgba(0,212,255,0.4)' : 'rgba(255,255,255,0.06)'}
+                      fill={isSelected ? 'rgba(0,242,255,0.35)' : gtiColor(gti)}
+                      stroke={isSelected ? 'rgba(0,242,255,0.4)' : 'rgba(255,255,255,0.06)'}
                       strokeWidth={isSelected ? 1.2 : 0.4}
                       onMouseEnter={() => setHoveredCountry(countryName)}
                       onMouseLeave={() => setHoveredCountry(null)}
                       onClick={() => setSelectedCountry(countryName)}
                       style={{
                         default: { outline: 'none', cursor: 'pointer', transition: 'fill 0.2s' },
-                        hover: { fill: 'rgba(0,212,255,0.22)', outline: 'none', stroke: 'rgba(0,212,255,0.3)', strokeWidth: 0.8 },
+                        hover: { fill: 'rgba(0,242,255,0.22)', outline: 'none', stroke: 'rgba(0,242,255,0.3)', strokeWidth: 0.8 },
                         pressed: { outline: 'none' },
                       }}
                     />
@@ -187,7 +187,7 @@ export default function GeoMapTab({
 
         {/* Bottom prompt */}
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 text-[10px] font-mono text-slate-600">
-          <span className="h-1.5 w-1.5 rounded-full bg-cyan-500/50" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#00f2ff]/40" />
           Click any country to view market impact
         </div>
       </div>
@@ -254,8 +254,8 @@ export default function GeoMapTab({
             <CandlestickChart candles={candles} display={assetDisplay} changePct={changePct} />
           ) : (
             <div className="flex flex-col items-center justify-center h-full gap-3">
-              <div className="h-8 w-8 rounded-full border border-cyan-500/20 flex items-center justify-center">
-                <div className="h-3 w-3 rounded-full border-2 border-transparent border-t-cyan-500 animate-spin" />
+              <div className="h-8 w-8 rounded-full border border-[#00f2ff]/15 flex items-center justify-center">
+                <div className="h-3 w-3 rounded-full border-2 border-transparent border-t-[#00f2ff] animate-spin" />
               </div>
               <span className="text-[10px] font-mono text-slate-600 tracking-wider">Loading chart data...</span>
             </div>

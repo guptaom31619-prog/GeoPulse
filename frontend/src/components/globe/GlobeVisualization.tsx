@@ -49,15 +49,15 @@ const COUNTRY_TO_REGION: Record<string, string> = {
 function riskColor(risk: number): string {
   if (risk >= 0.7) return '#ef4444';
   if (risk >= 0.4) return '#f59e0b';
-  return '#00d4ff';
+  return '#00f2ff';
 }
 
 function gtiToHexColor(gti: number): string {
   if (gti >= 70) return 'rgba(239,68,68,0.70)';
   if (gti >= 50) return 'rgba(239,68,68,0.45)';
   if (gti >= 35) return 'rgba(245,158,11,0.35)';
-  if (gti >= 15) return 'rgba(0,212,255,0.15)';
-  return 'rgba(0,212,255,0.06)';
+  if (gti >= 15) return 'rgba(0,242,255,0.15)';
+  return 'rgba(0,242,255,0.06)';
 }
 
 interface GlobeMarker {
@@ -120,7 +120,7 @@ function buildArcs(regions: RegionGTI[]): ArcData[] {
   const ARC_COLORS: Record<string, [string, string]> = {
     military: ['rgba(239,68,68,0.6)', 'rgba(239,68,68,0.1)'],
     sanctions: ['rgba(245,158,11,0.6)', 'rgba(245,158,11,0.1)'],
-    trade: ['rgba(0,212,255,0.5)', 'rgba(0,212,255,0.1)'],
+    trade: ['rgba(0,242,255,0.5)', 'rgba(0,242,255,0.1)'],
     diplomatic: ['rgba(34,197,94,0.4)', 'rgba(34,197,94,0.1)'],
   };
   const labels = ['military', 'sanctions', 'trade', 'diplomatic'];
@@ -133,7 +133,7 @@ function buildArcs(regions: RegionGTI[]): ArcData[] {
       arcs.push({
         startLat: a[0], startLng: a[1],
         endLat: b[0], endLng: b[1],
-        color: ARC_COLORS[label] ?? ['rgba(0,212,255,0.3)', 'rgba(0,212,255,0.05)'],
+        color: ARC_COLORS[label] ?? ['rgba(0,242,255,0.3)', 'rgba(0,242,255,0.05)'],
         label,
       });
     }
@@ -142,7 +142,7 @@ function buildArcs(regions: RegionGTI[]): ArcData[] {
 }
 
 const FALLBACK_MARKERS: GlobeMarker[] = [
-  { lat: 38, lng: -97, color: '#00d4ff', risk: 0.35, sentiment: -0.22, eventType: 'technology_policy', region: 'USA', title: 'Cybersecurity directive issued' },
+  { lat: 38, lng: -97, color: '#00f2ff', risk: 0.35, sentiment: -0.22, eventType: 'technology_policy', region: 'USA', title: 'Cybersecurity directive issued' },
   { lat: 35, lng: 103, color: '#ef4444', risk: 0.88, sentiment: -0.79, eventType: 'military_conflict', region: 'China', title: 'South China Sea standoff' },
   { lat: 60, lng: 100, color: '#ef4444', risk: 0.91, sentiment: -0.85, eventType: 'military_conflict', region: 'Russia', title: 'Eastern Ukraine operations' },
   { lat: 54, lng: 15, color: '#f59e0b', risk: 0.52, sentiment: -0.41, eventType: 'diplomacy', region: 'Europe', title: 'NATO reinforcement deployments' },
@@ -265,8 +265,8 @@ export default function GlobeVisualization({ events, regions, onMarkerClick }: G
           const name = d.properties?.name ?? 'Unknown';
           const region = COUNTRY_TO_REGION[name];
           const gti = region ? gtiMap[region]?.toFixed(0) ?? '--' : '--';
-          const gc = Number(gti) >= 60 ? '#ef4444' : Number(gti) >= 35 ? '#f59e0b' : '#00d4ff';
-          return `<div style="background:rgba(0,8,32,0.95);padding:10px 14px;border-radius:8px;border:1px solid rgba(0,212,255,0.15);box-shadow:0 4px 20px rgba(0,0,0,0.5),0 0 15px rgba(0,212,255,0.08);font-family:ui-monospace,monospace;font-size:11px;color:#e2e8f0;"><div style="font-weight:700;font-size:12px;color:#fff;margin-bottom:4px;">${name}</div><span style="color:#64748b;">Region:</span> <span style="color:#94a3b8;">${region ?? '—'}</span> <span style="margin-left:8px;font-weight:700;color:${gc};">GTI ${gti}</span></div>`;
+          const gc = Number(gti) >= 60 ? '#ef4444' : Number(gti) >= 35 ? '#f59e0b' : '#00f2ff';
+          return `<div style="background:rgba(0,8,32,0.95);padding:10px 14px;border-radius:8px;border:1px solid rgba(0,242,255,0.15);box-shadow:0 4px 20px rgba(0,0,0,0.5),0 0 15px rgba(0,242,255,0.08);font-family:ui-monospace,monospace;font-size:11px;color:#e2e8f0;"><div style="font-weight:700;font-size:12px;color:#fff;margin-bottom:4px;">${name}</div><span style="color:#64748b;">Region:</span> <span style="color:#94a3b8;">${region ?? '—'}</span> <span style="margin-left:8px;font-weight:700;color:${gc};">GTI ${gti}</span></div>`;
         });
 
       // Points layer (event markers)
@@ -310,8 +310,8 @@ export default function GlobeVisualization({ events, regions, onMarkerClick }: G
         .arcDashAnimateTime(4000)
         .arcLabel((d: any) => {
           const label = (d as ArcData).label;
-          const colors: Record<string, string> = { military: '#ef4444', sanctions: '#f59e0b', trade: '#00d4ff', diplomatic: '#22c55e' };
-          const c = colors[label] ?? '#00d4ff';
+          const colors: Record<string, string> = { military: '#ef4444', sanctions: '#f59e0b', trade: '#00f2ff', diplomatic: '#22c55e' };
+          const c = colors[label] ?? '#00f2ff';
           return `<div style="background:rgba(0,8,32,0.95);padding:5px 10px;border-radius:5px;border:1px solid ${c}25;font-family:ui-monospace,monospace;font-size:9px;color:${c};text-transform:uppercase;letter-spacing:0.12em;">${label}</div>`;
         });
 
@@ -424,11 +424,11 @@ export default function GlobeVisualization({ events, regions, onMarkerClick }: G
         <div className="absolute inset-0 flex items-center justify-center bg-[#03070f]">
           <div className="flex flex-col items-center gap-4">
             <div className="relative h-20 w-20">
-              <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-[#00d4ff] border-r-[#0066cc]" style={{ animationDuration: '2s' }} />
-              <div className="absolute inset-2 animate-spin rounded-full border-2 border-transparent border-b-[#00d4ff] border-l-[#0066cc]" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }} />
-              <div className="absolute inset-4 animate-spin rounded-full border border-transparent border-t-[#00d4ff]/30" style={{ animationDuration: '3s' }} />
+              <div className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-[#00f2ff] border-r-[#0066cc]" style={{ animationDuration: '2s' }} />
+              <div className="absolute inset-2 animate-spin rounded-full border-2 border-transparent border-b-[#00f2ff] border-l-[#0066cc]" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }} />
+              <div className="absolute inset-4 animate-spin rounded-full border border-transparent border-t-[#00f2ff]/30" style={{ animationDuration: '3s' }} />
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="h-2 w-2 rounded-full bg-[#00d4ff] pulse-glow" />
+                <div className="h-2 w-2 rounded-full bg-[#00f2ff] pulse-glow" />
               </div>
             </div>
             <div className="flex flex-col items-center gap-1">

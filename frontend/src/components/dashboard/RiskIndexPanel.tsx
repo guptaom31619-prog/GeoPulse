@@ -40,12 +40,12 @@ export default function RiskIndexPanel({ regions }: RiskIndexPanelProps) {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.04]">
         <div className="flex items-center gap-2">
           <motion.div
             className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: '#00d4ff' }}
-            animate={{ boxShadow: ['0 0 4px #00d4ff40', '0 0 12px #00d4ff80', '0 0 4px #00d4ff40'] }}
+            style={{ backgroundColor: '#00f2ff' }}
+            animate={{ boxShadow: ['0 0 4px #00f2ff40', '0 0 12px #00f2ff80', '0 0 4px #00f2ff40'] }}
             transition={{ duration: 2, repeat: Infinity }}
           />
           <h2 className="text-xs font-semibold text-slate-300 tracking-[0.15em] uppercase">
@@ -74,7 +74,7 @@ export default function RiskIndexPanel({ regions }: RiskIndexPanelProps) {
               variants={rowVariants}
               initial="hidden"
               animate="visible"
-              className="px-4 py-3 border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors group"
+              className="px-4 py-3 border-b border-white/[0.02] hover:bg-white/[0.02] transition-colors group"
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
@@ -103,7 +103,7 @@ export default function RiskIndexPanel({ regions }: RiskIndexPanelProps) {
               </div>
 
               {/* Glow bar */}
-              <div className="h-1.5 rounded-full bg-white/[0.04] overflow-hidden">
+              <div className="h-1.5 rounded-full bg-[#00f2ff]/[0.03] overflow-hidden">
                 <motion.div
                   custom={region.gti_score}
                   variants={barVariants}
@@ -122,7 +122,7 @@ export default function RiskIndexPanel({ regions }: RiskIndexPanelProps) {
       </div>
 
       {/* Legend */}
-      <div className="px-4 py-2.5 border-t border-white/[0.06]">
+      <div className="px-4 py-2.5 border-t border-white/[0.04]">
         <div className="flex items-center justify-between">
           {[
             { label: 'LOW', color: '#3b82f6', range: '0-39' },

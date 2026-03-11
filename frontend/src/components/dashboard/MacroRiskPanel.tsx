@@ -50,19 +50,19 @@ export default function MacroRiskPanel({ prediction }: MacroRiskPanelProps) {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.04]">
         <div className="flex items-center gap-2">
           <motion.div
             className="h-2 w-2 rounded-full"
-            style={{ backgroundColor: '#a855f7' }}
-            animate={{ boxShadow: ['0 0 4px #a855f740', '0 0 12px #a855f780', '0 0 4px #a855f740'] }}
+            style={{ backgroundColor: '#00f2ff' }}
+            animate={{ boxShadow: ['0 0 4px #00f2ff40', '0 0 12px #00f2ff80', '0 0 4px #00f2ff40'] }}
             transition={{ duration: 2, repeat: Infinity }}
           />
           <h2 className="text-xs font-semibold text-slate-300 tracking-[0.15em] uppercase">
             Macro Risk Signal
           </h2>
         </div>
-        <span className="text-[9px] font-mono text-slate-600 uppercase tracking-wider">ML ENGINE</span>
+        <span className="text-[9px] font-mono text-[#00f2ff]/40 uppercase tracking-wider">ML ENGINE</span>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
@@ -214,7 +214,7 @@ export default function MacroRiskPanel({ prediction }: MacroRiskPanelProps) {
                 return (
                   <motion.div
                     key={i}
-                    className="h-3 w-3 rounded-full"
+                    className={`h-3 w-3 rounded-full${active && prediction.macro_risk_level === 'high' ? ' tension-pulse' : ''}`}
                     animate={active ? {
                       backgroundColor: rColor,
                       boxShadow: `0 0 8px ${rColor}80`,

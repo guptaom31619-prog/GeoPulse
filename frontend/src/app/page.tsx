@@ -136,7 +136,7 @@ export default function DashboardPage() {
       >
         <div className="flex items-center gap-3 px-4 border-r border-white/[0.06] h-full">
           <span className="text-[9px] font-mono text-slate-500 tracking-wider">GTI TREND</span>
-          <span className="text-xs font-bold font-mono text-cyan-400 tabular-nums">
+          <span className="text-xs font-bold font-mono text-[#00f2ff] tabular-nums">
             {globalGTI.toFixed(1)}
           </span>
         </div>

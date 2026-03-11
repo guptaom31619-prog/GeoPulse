@@ -14,7 +14,7 @@ function dirColor(dir: string): string {
 
 function SkeletonRow() {
   return (
-    <div className="px-4 py-3 border-b border-white/[0.03]">
+    <div className="px-4 py-3 border-b border-white/[0.02]">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="h-3 w-16 rounded bg-white/[0.04] skeleton-shimmer" />
@@ -37,7 +37,7 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
   if (signals.length === 0) {
     return (
       <div className="flex flex-col h-full">
-        <div className="px-3 py-2 border-b border-white/[0.06]">
+        <div className="px-3 py-2 border-b border-white/[0.04]">
           <span className="text-[9px] font-mono text-slate-600 tracking-wider">SIGNALS</span>
         </div>
         {Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)}
@@ -57,7 +57,7 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            className="p-4 border-b border-white/[0.06]"
+            className="p-4 border-b border-white/[0.04]"
           >
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
@@ -103,7 +103,7 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
             </div>
 
             <div className="mb-3">
-              <span className="text-[9px] font-mono text-cyan-400 tracking-wider uppercase block mb-1">AI Analysis</span>
+              <span className="text-[9px] font-mono text-[#00f2ff] tracking-wider uppercase block mb-1">AI Analysis</span>
               <p className="text-[11px] text-slate-300 leading-relaxed">{active.analysis}</p>
             </div>
 
@@ -119,7 +119,7 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
         )}
       </AnimatePresence>
 
-      <div className="px-3 py-2 border-b border-white/[0.06]">
+      <div className="px-3 py-2 border-b border-white/[0.04]">
         <span className="text-[9px] font-mono text-slate-600 tracking-wider">
           ALL SIGNALS ({signals.length})
         </span>
@@ -132,7 +132,7 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
             <button
               key={s.symbol}
               onClick={() => setExpanded(s.symbol)}
-              className={`w-full text-left px-4 py-3 border-b border-white/[0.03] transition-all duration-150 ${
+              className={`w-full text-left px-4 py-3 border-b border-white/[0.02] transition-all duration-150 ${
                 isActive ? 'bg-white/[0.04] border-l-2' : 'hover:bg-white/[0.02] border-l-2 border-l-transparent'
               }`}
               style={isActive ? { borderLeftColor: color } : undefined}

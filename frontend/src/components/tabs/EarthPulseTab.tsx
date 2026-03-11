@@ -47,7 +47,7 @@ export default function EarthPulseTab({
         initial={{ x: -20, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-20 w-[340px] flex-shrink-0 glass-panel-flush border-r border-white/[0.06]"
+        className="relative z-20 w-[340px] flex-shrink-0 glass-panel-flush border-r border-white/[0.04]"
       >
         <LiveEventsFeed events={events} isLoading={isLoading} />
       </motion.aside>
@@ -61,7 +61,7 @@ export default function EarthPulseTab({
 
         {/* Floating badges */}
         <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#03070f]/85 border border-green-500/15 backdrop-blur-md">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#03070f]/85 border border-[#00f2ff]/12 backdrop-blur-md">
             <motion.span
               className="h-2 w-2 rounded-full bg-green-500"
               animate={{ boxShadow: ['0 0 4px rgba(34,197,94,0.4)', '0 0 10px rgba(34,197,94,0.8)', '0 0 4px rgba(34,197,94,0.4)'] }}
@@ -72,9 +72,9 @@ export default function EarthPulseTab({
             <span className="text-[9px] font-mono text-slate-500">{stats.regions} regions</span>
           </div>
           {regions.length > 0 && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#03070f]/85 border border-cyan-500/15 backdrop-blur-md">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#03070f]/85 border border-[#00f2ff]/12 backdrop-blur-md">
               <span className="text-[10px] font-mono text-slate-400 tracking-wider">Global GTI</span>
-              <span className="text-xs font-bold font-mono text-cyan-400 tabular-nums">
+              <span className="text-xs font-bold font-mono text-[#00f2ff] tabular-nums">
                 {(regions.reduce((s, r) => s + r.gti_score, 0) / regions.length).toFixed(1)}
               </span>
             </div>
@@ -102,7 +102,7 @@ export default function EarthPulseTab({
         {/* Bottom stats bar */}
         <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 pointer-events-none">
           {[
-            { label: 'ACTIVE EVENTS', value: String(stats.total), color: '#00d4ff', delay: 0.3 },
+            { label: 'ACTIVE EVENTS', value: String(stats.total), color: '#00f2ff', delay: 0.3 },
             { label: 'REGIONS', value: String(stats.regions), color: '#a855f7', delay: 0.4 },
             { label: 'CRITICAL', value: String(stats.critical), color: '#ef4444', delay: 0.5 },
             { label: 'TRACKING', value: 'LIVE', color: '#22c55e', delay: 0.6, pulse: true },
@@ -123,9 +123,9 @@ export default function EarthPulseTab({
         initial={{ x: 20, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-        className="relative z-20 w-[320px] flex-shrink-0 flex flex-col border-l border-white/[0.06]"
+        className="relative z-20 w-[320px] flex-shrink-0 flex flex-col border-l border-white/[0.04]"
       >
-        <div className="flex border-b border-white/[0.06]">
+        <div className="flex border-b border-white/[0.04]">
           {['RISK INDEX', 'SIGNALS'].map((label, i) => {
             const active = i === 0 ? !showSignals : showSignals;
             return (
@@ -133,19 +133,19 @@ export default function EarthPulseTab({
                 key={label}
                 onClick={() => setShowSignals(i === 1)}
                 className={`relative flex-1 py-2 text-[10px] font-mono tracking-wider transition-colors ${
-                  active ? 'text-cyan-400' : 'text-slate-600 hover:text-slate-400'
+                  active ? 'text-[#00f2ff]' : 'text-slate-600 hover:text-slate-400'
                 }`}
               >
                 {active && (
                   <motion.div
                     layoutId="rightPanelTab"
-                    className="absolute inset-x-0 bottom-0 h-[1px] bg-cyan-500/40"
+                    className="absolute inset-x-0 bottom-0 h-[1px] bg-[#00f2ff]/40"
                     transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                   />
                 )}
                 {label}
                 {label === 'SIGNALS' && signals.length > 0 && (
-                  <span className="ml-1 px-1 text-[8px] bg-cyan-500/20 rounded">{signals.length}</span>
+                  <span className="ml-1 px-1 text-[8px] bg-[#00f2ff]/15 rounded">{signals.length}</span>
                 )}
               </button>
             );
@@ -173,7 +173,7 @@ export default function EarthPulseTab({
               transition={{ duration: 0.2 }}
               className="flex-1 flex flex-col overflow-hidden"
             >
-              <div className="flex-1 glass-panel-flush border-b border-white/[0.06] overflow-hidden">
+              <div className="flex-1 glass-panel-flush border-b border-white/[0.04] overflow-hidden">
                 <MacroRiskPanel prediction={prediction} />
               </div>
               <div className="flex-1 glass-panel-flush overflow-hidden">

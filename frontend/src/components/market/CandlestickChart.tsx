@@ -46,8 +46,8 @@ export default function CandlestickChart({ candles, display, changePct, onPeriod
         horzLines: { color: 'rgba(255,255,255,0.02)' },
       },
       crosshair: {
-        vertLine: { color: 'rgba(0,212,255,0.25)', labelBackgroundColor: '#0a0e1a', width: 1 },
-        horzLine: { color: 'rgba(0,212,255,0.25)', labelBackgroundColor: '#0a0e1a', width: 1 },
+        vertLine: { color: 'rgba(0,242,255,0.25)', labelBackgroundColor: '#0a0e1a', width: 1 },
+        horzLine: { color: 'rgba(0,242,255,0.25)', labelBackgroundColor: '#0a0e1a', width: 1 },
       },
       rightPriceScale: { borderColor: 'rgba(255,255,255,0.04)' },
       timeScale: { borderColor: 'rgba(255,255,255,0.04)', timeVisible: true },
@@ -115,7 +115,7 @@ export default function CandlestickChart({ candles, display, changePct, onPeriod
               onClick={() => handleRangeChange(range)}
               className={`px-2 py-0.5 rounded text-[9px] font-mono tracking-wider transition-all ${
                 activeRange === range.label
-                  ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20'
+                  ? 'bg-[#00f2ff]/8 text-[#00f2ff] border border-[#00f2ff]/15'
                   : 'text-slate-600 hover:text-slate-400 border border-transparent'
               }`}
             >
@@ -130,8 +130,8 @@ export default function CandlestickChart({ candles, display, changePct, onPeriod
         {candles.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3">
-              <div className="h-8 w-8 rounded-full border border-cyan-500/20 flex items-center justify-center">
-                <div className="h-3 w-3 rounded-full border-2 border-transparent border-t-cyan-500 animate-spin" />
+              <div className="h-8 w-8 rounded-full border border-[#00f2ff]/15 flex items-center justify-center">
+                <div className="h-3 w-3 rounded-full border-2 border-transparent border-t-[#00f2ff] animate-spin" />
               </div>
               <span className="text-[10px] font-mono text-slate-600 tracking-wider">Loading chart data...</span>
             </div>

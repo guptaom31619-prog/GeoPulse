@@ -44,7 +44,7 @@ export default function AISignalsTab({ signals, regions }: AISignalsTabProps) {
       {/* Summary cards with stagger */}
       <div className="grid grid-cols-4 gap-4 mb-6">
         {[
-          { label: 'Total Signals', value: String(signals.length), color: '#00d4ff' },
+          { label: 'Total Signals', value: String(signals.length), color: '#00f2ff' },
           { label: 'BUY Signals', value: String(buyCount), color: '#22c55e' },
           { label: 'SELL Signals', value: String(sellCount), color: '#ef4444' },
           { label: 'Global GTI', value: globalGTI.toFixed(1), color: globalGTI >= 60 ? '#ef4444' : '#f59e0b' },
@@ -73,7 +73,7 @@ export default function AISignalsTab({ signals, regions }: AISignalsTabProps) {
         <div className="flex items-center gap-2">
           {(['ALL', 'BUY', 'SELL'] as FilterDirection[]).map(dir => {
             const active = filterDir === dir;
-            const color = dir === 'BUY' ? '#22c55e' : dir === 'SELL' ? '#ef4444' : '#00d4ff';
+            const color = dir === 'BUY' ? '#22c55e' : dir === 'SELL' ? '#ef4444' : '#00f2ff';
             return (
               <button
                 key={dir}
@@ -98,7 +98,7 @@ export default function AISignalsTab({ signals, regions }: AISignalsTabProps) {
               onClick={() => setSortMode(mode)}
               className={`px-2 py-0.5 rounded text-[9px] font-mono tracking-wider transition-all ${
                 sortMode === mode
-                  ? 'text-cyan-400 bg-cyan-500/10 border border-cyan-500/20'
+                  ? 'text-[#00f2ff] bg-[#00f2ff]/8 border border-[#00f2ff]/15'
                   : 'text-slate-600 hover:text-slate-400 border border-transparent'
               }`}
             >
@@ -134,9 +134,14 @@ export default function AISignalsTab({ signals, regions }: AISignalsTabProps) {
 
       {signals.length === 0 && (
         <div className="flex flex-col items-center justify-center h-64 gap-3">
-          <div className="h-10 w-10 rounded-full border border-cyan-500/20 flex items-center justify-center">
-            <div className="h-4 w-4 rounded-full border-2 border-transparent border-t-cyan-500 animate-spin" />
-          </div>
+          <motion.div
+            className="h-10 w-10 rounded-full border border-[#00f2ff]/15 flex items-center justify-center"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="h-4 w-4 rounded-full border-2 border-transparent border-t-[#00f2ff] animate-spin" />
+          </motion.div>
           <span className="text-sm font-mono text-slate-600">Generating signals — waiting for market data...</span>
         </div>
       )}

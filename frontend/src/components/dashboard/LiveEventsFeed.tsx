@@ -44,21 +44,21 @@ export default function LiveEventsFeed({ events, isLoading }: LiveEventsFeedProp
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.04]">
         <div className="flex items-center gap-2">
           <div className="relative h-2 w-2">
             <motion.span
-              className="absolute inset-0 rounded-full bg-green-500"
+              className="absolute inset-0 rounded-full bg-[#00f2ff]"
               animate={{ scale: [1, 2, 1], opacity: [0.6, 0, 0.6] }}
               transition={{ duration: 2, repeat: Infinity }}
             />
-            <span className="relative block h-2 w-2 rounded-full bg-green-500" style={{ boxShadow: '0 0 6px rgba(34,197,94,0.6)' }} />
+            <span className="relative block h-2 w-2 rounded-full bg-[#00f2ff]" style={{ boxShadow: '0 0 6px rgba(0,242,255,0.6)' }} />
           </div>
           <h2 className="text-xs font-semibold text-slate-300 tracking-[0.15em] uppercase">
             Live Events Feed
           </h2>
           <span className="text-[9px] font-mono text-slate-600">·</span>
-          <span className="text-[9px] font-mono text-green-500/70">{sorted.length} events</span>
+          <span className="text-[9px] font-mono text-[#00f2ff]/60">{sorted.length} events</span>
         </div>
         <span className="text-[10px] font-mono text-slate-600 tabular-nums">
           {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'UTC' })} UTC
@@ -69,7 +69,7 @@ export default function LiveEventsFeed({ events, isLoading }: LiveEventsFeedProp
       <div className="flex-1 overflow-y-auto">
         {isLoading && events.length === 0 ? (
           Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="px-4 py-3 border-b border-white/[0.03]">
+            <div key={i} className="px-4 py-3 border-b border-white/[0.02]">
               <motion.div
                 className="h-3 w-24 bg-white/[0.04] rounded mb-2"
                 animate={{ opacity: [0.3, 0.6, 0.3] }}
