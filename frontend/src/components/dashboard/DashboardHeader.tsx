@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 
 type TabId = 'earth-pulse' | 'geo-map' | 'ai-signals';
 
@@ -8,14 +9,38 @@ interface DashboardHeaderProps {
   activeTab: TabId;
   onTabChange: (tab: TabId) => void;
   globalGTI: number;
+  feedCount: number;
   onToggleFilters: () => void;
+  filtersOpen: boolean;
+  activeFilterCount?: number;
 }
 
-const TABS: { id: TabId; label: string; icon: string }[] = [
-  { id: 'earth-pulse', label: 'EARTH PULSE', icon: '🌍' },
-  { id: 'geo-map',     label: 'GEO MAP',     icon: '🗺️' },
-  { id: 'ai-signals',  label: 'AI SIGNALS',  icon: '📡' },
+const TABS: { id: TabId; label: string }[] = [
+  { id: 'earth-pulse', label: 'EARTH PULSE' },
+  { id: 'geo-map',     label: 'GEO MAP' },
+  { id: 'ai-signals',  label: 'AI SIGNALS' },
 ];
+
+const TAB_ICONS: Record<TabId, JSX.Element> = {
+  'earth-pulse': (
+    <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.4">
+      <circle cx="8" cy="8" r="6.5" /><ellipse cx="8" cy="8" rx="6.5" ry="3" />
+      <line x1="8" y1="1.5" x2="8" y2="14.5" />
+    </svg>
+  ),
+  'geo-map': (
+    <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.4">
+      <rect x="2" y="2" width="12" height="12" rx="1.5" />
+      <path d="M6 2v12M10 2v12M2 6h12M2 10h12" opacity="0.5" />
+    </svg>
+  ),
+  'ai-signals': (
+    <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.4">
+      <path d="M8 2v3M8 11v3M2 8h3M11 8h3" />
+      <circle cx="8" cy="8" r="2" /><circle cx="8" cy="8" r="5" opacity="0.4" />
+    </svg>
+  ),
+};
 
 function gtiLevel(score: number): { label: string; color: string } {
   if (score >= 70) return { label: 'CRITICAL', color: '#ef4444' };
@@ -27,7 +52,10 @@ export default function DashboardHeader({
   activeTab,
   onTabChange,
   globalGTI,
+  feedCount,
   onToggleFilters,
+  filtersOpen,
+  activeFilterCount = 0,
 }: DashboardHeaderProps) {
   const [time, setTime] = useState('');
   const { label: gtiLabel, color: gtiColor } = gtiLevel(globalGTI);
@@ -37,10 +65,8 @@ export default function DashboardHeader({
       const now = new Date();
       setTime(
         now.toLocaleTimeString('en-US', {
-          hour12: false,
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
+          hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit',
+          timeZone: 'UTC',
         }) + ' UTC',
       );
     };
@@ -51,11 +77,15 @@ export default function DashboardHeader({
 
   return (
     <header className="relative z-30 flex items-center justify-between px-5 h-14 border-b border-white/[0.06] bg-[#060a18]/80 backdrop-blur-xl">
-      {/* Left — logo + GTI badge */}
+      {/* Left — logo + GTI */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
           <div className="relative flex items-center justify-center h-7 w-7">
-            <div className="absolute inset-0 rounded-full bg-[#00d4ff]/10 animate-pulse" />
+            <motion.div
+              className="absolute inset-0 rounded-full bg-[#00d4ff]/10"
+              animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+            />
             <svg viewBox="0 0 24 24" className="relative h-4 w-4 text-[#00d4ff]" fill="none" stroke="currentColor" strokeWidth="1.5">
               <circle cx="12" cy="12" r="10" />
               <ellipse cx="12" cy="12" rx="10" ry="4" />
@@ -67,7 +97,6 @@ export default function DashboardHeader({
           </h1>
         </div>
 
-        {/* GTI badge */}
         <div className="flex items-center gap-2 pl-3 border-l border-white/[0.06]">
           <span className="text-[9px] font-mono text-slate-600 tracking-wider">GTI</span>
           <span className="text-lg font-bold font-mono" style={{ color: gtiColor, textShadow: `0 0 12px ${gtiColor}40` }}>
@@ -81,31 +110,49 @@ export default function DashboardHeader({
           </span>
         </div>
 
-        {/* Filters button */}
         <button
           onClick={onToggleFilters}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.08] text-[10px] font-mono text-slate-500 tracking-wider hover:border-cyan-500/30 hover:text-cyan-400 transition-all"
+          className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[10px] font-mono tracking-wider transition-all ${
+            filtersOpen
+              ? 'border-cyan-500/30 text-cyan-400 bg-cyan-500/5'
+              : 'border-white/[0.08] text-slate-500 hover:border-cyan-500/30 hover:text-cyan-400'
+          }`}
         >
-          ▼ FILTERS
+          <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.3">
+            <path d="M2 4h12M4 8h8M6 12h4" />
+          </svg>
+          FILTERS
+          {activeFilterCount > 0 && (
+            <span className="ml-1 px-1 py-0 text-[8px] bg-cyan-500/20 text-cyan-400 rounded">
+              {activeFilterCount}
+            </span>
+          )}
         </button>
       </div>
 
       {/* Center — tabs */}
-      <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1">
+      <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1 p-1 rounded-xl bg-white/[0.02] border border-white/[0.04]">
         {TABS.map(tab => {
           const isActive = tab.id === activeTab;
           return (
             <button
               key={tab.id}
               onClick={() => onTabChange(tab.id)}
-              className={`relative flex items-center gap-1.5 px-4 py-2 rounded-lg text-[10px] font-mono tracking-wider transition-all ${
-                isActive
-                  ? 'text-white bg-white/[0.06] border border-cyan-500/20'
-                  : 'text-slate-500 hover:text-slate-300 hover:bg-white/[0.02] border border-transparent'
+              className={`relative flex items-center gap-1.5 px-4 py-2 rounded-lg text-[10px] font-mono tracking-wider transition-colors ${
+                isActive ? 'text-white' : 'text-slate-500 hover:text-slate-300'
               }`}
             >
-              <span className="text-sm">{tab.icon}</span>
-              {tab.label}
+              {isActive && (
+                <motion.div
+                  layoutId="activeTabBg"
+                  className="absolute inset-0 rounded-lg bg-white/[0.06] border border-cyan-500/20"
+                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-1.5">
+                <span className={isActive ? 'text-cyan-400' : 'text-slate-600'}>{TAB_ICONS[tab.id]}</span>
+                {tab.label}
+              </span>
             </button>
           );
         })}
@@ -114,10 +161,16 @@ export default function DashboardHeader({
       {/* Right — live status + clock */}
       <div className="flex items-center gap-4">
         <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-lg border border-white/[0.06] bg-white/[0.02]">
-          <div className="h-1.5 w-1.5 rounded-full bg-green-400 shadow-[0_0_6px_rgba(34,197,94,0.6)]" />
-          <span className="text-[10px] text-slate-400 font-mono tracking-wider">LIVE</span>
+          <motion.div
+            className="h-1.5 w-1.5 rounded-full bg-green-400"
+            animate={{ boxShadow: ['0 0 4px rgba(34,197,94,0.4)', '0 0 10px rgba(34,197,94,0.8)', '0 0 4px rgba(34,197,94,0.4)'] }}
+            transition={{ duration: 2, repeat: Infinity }}
+          />
+          <span className="text-[10px] text-green-400 font-mono tracking-wider">LIVE</span>
+          <span className="text-[9px] text-slate-600 font-mono">·</span>
+          <span className="text-[9px] text-slate-500 font-mono">{feedCount} feeds</span>
         </div>
-        <span className="text-[10px] text-slate-500 font-mono tracking-wider">{time}</span>
+        <span className="text-[10px] text-slate-500 font-mono tracking-wider tabular-nums">{time}</span>
       </div>
     </header>
   );

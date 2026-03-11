@@ -20,12 +20,18 @@ function riskLabel(risk: number): string {
 
 export default function NewsTicker({ events }: NewsTickerProps) {
   const items = events.slice(0, 20);
-  if (items.length === 0) return null;
+  if (items.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <span className="text-[9px] font-mono text-slate-700 tracking-wider">Waiting for events...</span>
+      </div>
+    );
+  }
 
   const doubled = [...items, ...items];
 
   return (
-    <div className="relative overflow-hidden whitespace-nowrap">
+    <div className="relative overflow-hidden whitespace-nowrap h-full flex items-center">
       <div className="inline-flex animate-ticker">
         {doubled.map((event, i) => {
           const color = riskDotColor(event.risk_score);
@@ -44,9 +50,7 @@ export default function NewsTicker({ events }: NewsTickerProps) {
               >
                 {riskLabel(event.risk_score)}
               </span>
-              <span className="text-[9px] font-mono text-slate-600">
-                {event.region ?? '—'}
-              </span>
+              <span className="text-[9px] font-mono text-slate-600">{event.region ?? '—'}</span>
             </div>
           );
         })}

@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import dynamic from 'next/dynamic';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import NewsTicker from '@/components/dashboard/NewsTicker';
 import FiltersPanel from '@/components/filters/FiltersPanel';
@@ -18,6 +18,12 @@ const GeoMapTab = dynamic(() => import('@/components/tabs/GeoMapTab'), { ssr: fa
 const AISignalsTab = dynamic(() => import('@/components/tabs/AISignalsTab'), { ssr: false });
 
 type TabId = 'earth-pulse' | 'geo-map' | 'ai-signals';
+
+const tabVariants = {
+  initial: { opacity: 0, scale: 0.98, filter: 'blur(4px)' },
+  animate: { opacity: 1, scale: 1, filter: 'blur(0px)', transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] as const } },
+  exit: { opacity: 0, scale: 0.98, filter: 'blur(4px)', transition: { duration: 0.2 } },
+};
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<TabId>('earth-pulse');
@@ -39,6 +45,13 @@ export default function DashboardPage() {
     return regions.reduce((s, r) => s + r.gti_score, 0) / regions.length;
   }, [regions]);
 
+  const feedCount = useMemo(() => {
+    const unique = new Set(events.map(e => e.region).filter(Boolean));
+    return Math.max(unique.size, 1);
+  }, [events]);
+
+  const activeFilterCount = selectedRegions.length + selectedAssetClasses.length;
+
   const toggleRegion = useCallback((region: string) => {
     setSelectedRegions(prev =>
       prev.includes(region) ? prev.filter(r => r !== region) : [...prev, region],
@@ -53,7 +66,13 @@ export default function DashboardPage() {
 
   const refreshLabel = lastUpdated
     ? `${Math.round((Date.now() - lastUpdated.getTime()) / 1000)}s ago`
-    : '—';
+    : 'Connecting...';
+
+  const handleCountryClick = useCallback((country: string, region: string) => {
+    setActiveTab('geo-map');
+    void country;
+    void region;
+  }, []);
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-[#04060e]">
@@ -61,10 +80,12 @@ export default function DashboardPage() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         globalGTI={globalGTI}
+        feedCount={feedCount}
         onToggleFilters={() => setFiltersOpen(prev => !prev)}
+        filtersOpen={filtersOpen}
+        activeFilterCount={activeFilterCount}
       />
 
-      {/* Filters sidebar */}
       <FiltersPanel
         isOpen={filtersOpen}
         onClose={() => setFiltersOpen(false)}
@@ -76,32 +97,43 @@ export default function DashboardPage() {
         onScenarioChange={onScenarioChange}
       />
 
-      {/* Tab content */}
-      {activeTab === 'earth-pulse' && (
-        <EarthPulseTab
-          events={events}
-          isLoading={isLoading}
-          prediction={prediction}
-          regions={regions}
-          signals={signals}
-        />
-      )}
+      {/* Tab content with crossfade */}
+      <div className="flex-1 overflow-hidden relative">
+        <AnimatePresence mode="wait">
+          {activeTab === 'earth-pulse' && (
+            <motion.div key="earth-pulse" className="absolute inset-0" {...tabVariants}>
+              <EarthPulseTab
+                events={events}
+                isLoading={isLoading}
+                prediction={prediction}
+                regions={regions}
+                signals={signals}
+                onCountryClick={handleCountryClick}
+              />
+            </motion.div>
+          )}
 
-      {activeTab === 'geo-map' && (
-        <GeoMapTab
-          regions={regions}
-          assets={assets}
-          candles={candles}
-          selectedAsset={selectedAsset}
-          onSelectAsset={setSelectedAsset}
-        />
-      )}
+          {activeTab === 'geo-map' && (
+            <motion.div key="geo-map" className="absolute inset-0" {...tabVariants}>
+              <GeoMapTab
+                regions={regions}
+                assets={assets}
+                candles={candles}
+                selectedAsset={selectedAsset}
+                onSelectAsset={setSelectedAsset}
+              />
+            </motion.div>
+          )}
 
-      {activeTab === 'ai-signals' && (
-        <AISignalsTab signals={signals} regions={regions} />
-      )}
+          {activeTab === 'ai-signals' && (
+            <motion.div key="ai-signals" className="absolute inset-0" {...tabVariants}>
+              <AISignalsTab signals={signals} regions={regions} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
-      {/* Footer with ticker */}
+      {/* Footer */}
       <motion.footer
         initial={{ y: 8, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -110,13 +142,15 @@ export default function DashboardPage() {
       >
         <div className="flex items-center gap-3 px-4 border-r border-white/[0.06] h-full">
           <span className="text-[9px] font-mono text-slate-500 tracking-wider">GTI TREND</span>
-          <span className="text-xs font-bold font-mono text-cyan-400">{globalGTI.toFixed(1)}</span>
+          <span className="text-xs font-bold font-mono text-cyan-400 tabular-nums">
+            {globalGTI.toFixed(1)}
+          </span>
         </div>
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 overflow-hidden ticker-container">
           <NewsTicker events={events} />
         </div>
         <div className="flex items-center gap-4 px-4 border-l border-white/[0.06] h-full">
-          <span className="text-[9px] font-mono text-slate-600 tracking-wider">
+          <span className="text-[9px] font-mono text-slate-600 tracking-wider tabular-nums">
             UPDATED: {refreshLabel}
           </span>
         </div>

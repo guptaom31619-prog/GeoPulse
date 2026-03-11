@@ -1,29 +1,50 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import type { ApiNewsEvent } from '@/hooks/useEventsPolling';
 
-// ── Region → coordinate mapping ──────────────────────────────────────────────
-
 const REGION_COORDS: Record<string, [number, number]> = {
-  'North America': [38, -97],
-  'USA': [38, -97],
+  'North America': [38, -97], 'USA': [38, -97],
   'South America': [-15, -60],
   'Europe': [54, 15],
   'Middle East': [29, 47],
-  'East Asia': [35, 103],
-  'China': [35, 103],
+  'East Asia': [35, 103], 'China': [35, 103],
   'Russia': [60, 100],
-  'South Asia': [20, 78],
-  'India': [20, 78],
+  'South Asia': [20, 78], 'India': [20, 78],
   'Southeast Asia': [10, 106],
   'Central Asia': [42, 65],
   'Africa': [5, 20],
   'Oceania': [-25, 135],
 };
 
-// ── Risk score → color ───────────────────────────────────────────────────────
+const COUNTRY_TO_REGION: Record<string, string> = {
+  'United States of America': 'North America', 'Canada': 'North America', 'Mexico': 'North America',
+  'Brazil': 'South America', 'Argentina': 'South America', 'Colombia': 'South America',
+  'Chile': 'South America', 'Peru': 'South America', 'Venezuela': 'South America', 'Bolivia': 'South America',
+  'United Kingdom': 'Europe', 'France': 'Europe', 'Germany': 'Europe',
+  'Italy': 'Europe', 'Spain': 'Europe', 'Poland': 'Europe', 'Ukraine': 'Europe',
+  'Netherlands': 'Europe', 'Sweden': 'Europe', 'Norway': 'Europe', 'Finland': 'Europe',
+  'Romania': 'Europe', 'Portugal': 'Europe', 'Belgium': 'Europe', 'Greece': 'Europe',
+  'Czech Republic': 'Europe', 'Austria': 'Europe', 'Switzerland': 'Europe',
+  'Russia': 'Europe', 'Turkey': 'Europe',
+  'China': 'East Asia', 'Japan': 'East Asia', 'South Korea': 'East Asia', 'Taiwan': 'East Asia',
+  'Mongolia': 'East Asia', 'North Korea': 'East Asia',
+  'India': 'South Asia', 'Pakistan': 'South Asia', 'Bangladesh': 'South Asia',
+  'Sri Lanka': 'South Asia', 'Nepal': 'South Asia', 'Afghanistan': 'South Asia',
+  'Indonesia': 'Southeast Asia', 'Thailand': 'Southeast Asia', 'Vietnam': 'Southeast Asia',
+  'Philippines': 'Southeast Asia', 'Malaysia': 'Southeast Asia', 'Myanmar': 'Southeast Asia',
+  'Saudi Arabia': 'Middle East', 'Iran': 'Middle East', 'Iraq': 'Middle East',
+  'Israel': 'Middle East', 'Syria': 'Middle East', 'Yemen': 'Middle East',
+  'United Arab Emirates': 'Middle East', 'Jordan': 'Middle East', 'Lebanon': 'Middle East',
+  'Egypt': 'Africa', 'Nigeria': 'Africa', 'South Africa': 'Africa',
+  'Kenya': 'Africa', 'Ethiopia': 'Africa', 'Tanzania': 'Africa',
+  'Morocco': 'Africa', 'Algeria': 'Africa', 'Libya': 'Africa',
+  'Sudan': 'Africa', 'Niger': 'Africa', 'Mali': 'Africa',
+  'Dem. Rep. Congo': 'Africa', 'Somalia': 'Africa', 'Angola': 'Africa',
+  'Kazakhstan': 'Central Asia', 'Uzbekistan': 'Central Asia', 'Turkmenistan': 'Central Asia',
+  'Australia': 'Oceania', 'New Zealand': 'Oceania',
+};
 
 function riskColor(risk: number): string {
   if (risk >= 0.7) return '#ef4444';
@@ -31,13 +52,16 @@ function riskColor(risk: number): string {
   return '#3b82f6';
 }
 
-function riskGlowAlpha(risk: number): number {
-  if (risk >= 0.7) return 0.5;
-  if (risk >= 0.4) return 0.35;
-  return 0.2;
+function gtiToRgba(gti: number, alpha = 0.45): string {
+  if (gti >= 70) return `rgba(239,68,68,${alpha})`;
+  if (gti >= 50) return `rgba(239,68,68,${alpha * 0.65})`;
+  if (gti >= 35) return `rgba(245,158,11,${alpha * 0.5})`;
+  return `rgba(59,130,246,${alpha * 0.25})`;
 }
 
-// ── Marker type fed into globe.gl layers ─────────────────────────────────────
+function riskGlowAlpha(risk: number): number {
+  return risk >= 0.7 ? 0.5 : risk >= 0.4 ? 0.35 : 0.2;
+}
 
 interface GlobeMarker {
   lat: number;
@@ -50,42 +74,75 @@ interface GlobeMarker {
   title: string;
 }
 
+interface ArcData {
+  startLat: number;
+  startLng: number;
+  endLat: number;
+  endLng: number;
+  color: string;
+  label: string;
+}
+
+interface RegionGTI {
+  region: string;
+  gti_score: number;
+  event_count: number;
+}
+
 function eventsToMarkers(events: ApiNewsEvent[]): GlobeMarker[] {
   const markers: GlobeMarker[] = [];
   const regionBuckets = new Map<string, ApiNewsEvent[]>();
-
   for (const evt of events) {
     const region = evt.region ?? 'Unknown';
     if (!regionBuckets.has(region)) regionBuckets.set(region, []);
     regionBuckets.get(region)!.push(evt);
   }
-
   Array.from(regionBuckets.entries()).forEach(([region, bucket]) => {
     const coords = REGION_COORDS[region];
     if (!coords) return;
-
-    bucket
-      .sort((a, b) => b.risk_score - a.risk_score)
-      .slice(0, 5)
-      .forEach((evt, i) => {
-        const jitter = i * 2.5;
-        markers.push({
-          lat: coords[0] + (i % 2 === 0 ? jitter : -jitter) * 0.4,
-          lng: coords[1] + (i % 2 === 0 ? -jitter : jitter) * 0.5,
-          color: riskColor(evt.risk_score),
-          risk: evt.risk_score,
-          sentiment: evt.sentiment_score,
-          eventType: evt.event_type,
-          region,
-          title: evt.title ?? evt.event_type,
-        });
+    bucket.sort((a, b) => b.risk_score - a.risk_score).slice(0, 5).forEach((evt, i) => {
+      const jitter = i * 2.5;
+      markers.push({
+        lat: coords[0] + (i % 2 === 0 ? jitter : -jitter) * 0.4,
+        lng: coords[1] + (i % 2 === 0 ? -jitter : jitter) * 0.5,
+        color: riskColor(evt.risk_score),
+        risk: evt.risk_score,
+        sentiment: evt.sentiment_score,
+        eventType: evt.event_type,
+        region,
+        title: evt.title ?? evt.event_type,
       });
+    });
   });
-
   return markers;
 }
 
-// ── Hardcoded fallback (used when API has no data) ───────────────────────────
+function buildArcs(regions: RegionGTI[]): ArcData[] {
+  const hotRegions = regions.filter(r => r.gti_score >= 45).sort((a, b) => b.gti_score - a.gti_score);
+  const arcs: ArcData[] = [];
+  const ARC_COLORS: Record<string, string> = {
+    military: 'rgba(239,68,68,0.5)',
+    sanctions: 'rgba(245,158,11,0.5)',
+    trade: 'rgba(59,130,246,0.5)',
+    diplomatic: 'rgba(34,197,94,0.4)',
+  };
+  const labels = ['military', 'sanctions', 'trade', 'diplomatic'];
+  for (let i = 0; i < hotRegions.length && i < 6; i++) {
+    for (let j = i + 1; j < hotRegions.length && j < 6; j++) {
+      const a = REGION_COORDS[hotRegions[i].region];
+      const b = REGION_COORDS[hotRegions[j].region];
+      if (!a || !b) continue;
+      const label = labels[(i + j) % labels.length];
+      arcs.push({
+        startLat: a[0], startLng: a[1],
+        endLat: b[0], endLng: b[1],
+        color: ARC_COLORS[label] ?? 'rgba(0,212,255,0.3)',
+        label,
+      });
+    }
+  }
+  return arcs;
+}
 
 const FALLBACK_MARKERS: GlobeMarker[] = [
   { lat: 38, lng: -97, color: '#3b82f6', risk: 0.35, sentiment: -0.22, eventType: 'technology_policy', region: 'USA', title: 'Cybersecurity directive issued' },
@@ -96,98 +153,85 @@ const FALLBACK_MARKERS: GlobeMarker[] = [
   { lat: 20, lng: 78, color: '#f59e0b', risk: 0.46, sentiment: -0.30, eventType: 'trade_policy', region: 'India', title: 'Trade tariff negotiations' },
 ];
 
-// ── Tooltip builder ──────────────────────────────────────────────────────────
-
 function buildTooltip(m: GlobeMarker): string {
   const riskPct = (m.risk * 100).toFixed(0);
   const sentColor = m.sentiment > 0 ? '#22c55e' : m.sentiment < -0.3 ? '#ef4444' : '#f59e0b';
   const evtLabel = m.eventType.replace(/_/g, ' ');
-
   return `
-    <div style="
-      background: linear-gradient(135deg, rgba(8,10,30,0.96), rgba(15,20,50,0.96));
-      backdrop-filter: blur(16px);
-      padding: 14px 18px;
-      border-radius: 12px;
-      border: 1px solid ${m.color}40;
-      box-shadow: 0 0 24px ${m.color}18, 0 8px 32px rgba(0,0,0,0.5);
-      color: #e2e8f0;
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 13px;
-      max-width: 300px;
-      line-height: 1.5;
-    ">
-      <div style="font-weight:700; font-size:14px; margin-bottom:8px; color:#fff;">
-        ${m.title}
+    <div style="background:linear-gradient(135deg,rgba(8,10,30,0.96),rgba(15,20,50,0.96));backdrop-filter:blur(16px);padding:14px 18px;border-radius:12px;border:1px solid ${m.color}40;box-shadow:0 0 24px ${m.color}18,0 8px 32px rgba(0,0,0,0.5);color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;font-size:13px;max-width:300px;line-height:1.5;">
+      <div style="font-weight:700;font-size:14px;margin-bottom:8px;color:#fff;">${m.title}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-bottom:10px;">
+        <div><div style="font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;">Type</div><div style="font-size:12px;font-weight:600;text-transform:capitalize;color:#cbd5e1;">${evtLabel}</div></div>
+        <div><div style="font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;">Region</div><div style="font-size:12px;font-weight:600;color:#cbd5e1;">${m.region}</div></div>
       </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; margin-bottom:10px;">
-        <div>
-          <div style="font-size:10px; color:#64748b; text-transform:uppercase; letter-spacing:0.08em;">Event Type</div>
-          <div style="font-size:12px; font-weight:600; text-transform:capitalize; color:#cbd5e1;">${evtLabel}</div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <div style="background:${m.color}15;border:1px solid ${m.color}40;padding:4px 10px;border-radius:6px;display:flex;align-items:center;gap:5px;">
+          <span style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;">Risk</span>
+          <span style="font-size:14px;font-weight:800;font-family:monospace;color:${m.color};">${riskPct}%</span>
         </div>
-        <div>
-          <div style="font-size:10px; color:#64748b; text-transform:uppercase; letter-spacing:0.08em;">Region</div>
-          <div style="font-size:12px; font-weight:600; color:#cbd5e1;">${m.region}</div>
-        </div>
-      </div>
-
-      <div style="display:flex; gap:12px; align-items:center;">
-        <div style="
-          background:${m.color}15;
-          border:1px solid ${m.color}40;
-          padding:4px 10px;
-          border-radius:6px;
-          display:flex; align-items:center; gap:5px;
-        ">
-          <span style="font-size:10px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em;">Risk</span>
-          <span style="font-size:14px; font-weight:800; font-family:monospace; color:${m.color};">${riskPct}%</span>
-        </div>
-        <div style="
-          background:${sentColor}15;
-          border:1px solid ${sentColor}40;
-          padding:4px 10px;
-          border-radius:6px;
-          display:flex; align-items:center; gap:5px;
-        ">
-          <span style="font-size:10px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em;">Sentiment</span>
-          <span style="font-size:13px; font-weight:700; font-family:monospace; color:${sentColor};">${m.sentiment > 0 ? '+' : ''}${m.sentiment.toFixed(2)}</span>
+        <div style="background:${sentColor}15;border:1px solid ${sentColor}40;padding:4px 10px;border-radius:6px;display:flex;align-items:center;gap:5px;">
+          <span style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;">Sentiment</span>
+          <span style="font-size:13px;font-weight:700;font-family:monospace;color:${sentColor};">${m.sentiment > 0 ? '+' : ''}${m.sentiment.toFixed(2)}</span>
         </div>
       </div>
     </div>
   `;
 }
 
-// ── Component ────────────────────────────────────────────────────────────────
+const GEO_JSON_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json';
 
 interface GlobeVisualizationProps {
   events?: ApiNewsEvent[];
+  regions?: RegionGTI[];
+  onCountryClick?: (country: string, region: string) => void;
   onMarkerClick?: (marker: GlobeMarker) => void;
 }
 
-export default function GlobeVisualization({ events, onMarkerClick }: GlobeVisualizationProps) {
+export default function GlobeVisualization({ events, regions, onCountryClick, onMarkerClick }: GlobeVisualizationProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const globeRef = useRef<any>(null);
   const [isReady, setIsReady] = useState(false);
   const onClickRef = useRef(onMarkerClick);
+  const onCountryClickRef = useRef(onCountryClick);
   onClickRef.current = onMarkerClick;
+  onCountryClickRef.current = onCountryClick;
 
   const markers = events && events.length > 0 ? eventsToMarkers(events) : FALLBACK_MARKERS;
+  const arcs = useMemo(() => buildArcs(regions ?? []), [regions]);
+
+  const gtiMap = useMemo(() => {
+    const m: Record<string, number> = {};
+    if (regions) for (const r of regions) m[r.region] = r.gti_score;
+    return m;
+  }, [regions]);
 
   const handlePointClick = useCallback((point: any) => {
     if (point && onClickRef.current) onClickRef.current(point as GlobeMarker);
   }, []);
 
-  // ── Init globe once ────────────────────────────────────────────────────────
   useEffect(() => {
     if (!containerRef.current) return;
-
     let destroyed = false;
     let instance: any = null;
 
     const init = async () => {
-      const GlobeGL = (await import('globe.gl')).default;
+      const [GlobeGLModule, THREE, topojsonModule] = await Promise.all([
+        import('globe.gl'),
+        import('three'),
+        import('topojson-client'),
+      ]);
+      const GlobeGL = GlobeGLModule.default;
+      const topojson = topojsonModule;
+
       if (destroyed || !containerRef.current) return;
+
+      let polygonData: any[] = [];
+      try {
+        const res = await fetch(GEO_JSON_URL);
+        const world = await res.json();
+        const countries = topojson.feature(world, world.objects.countries);
+        polygonData = (countries as any).features;
+      } catch { /* fallback: no polygons */ }
 
       const { clientWidth: w, clientHeight: h } = containerRef.current;
 
@@ -195,23 +239,53 @@ export default function GlobeVisualization({ events, onMarkerClick }: GlobeVisua
         .globeImageUrl('//unpkg.com/three-globe/example/img/earth-night.jpg')
         .bumpImageUrl('//unpkg.com/three-globe/example/img/earth-topology.png')
         .backgroundImageUrl('//unpkg.com/three-globe/example/img/night-sky.png')
-        .atmosphereColor('#4f8fff')
-        .atmosphereAltitude(0.22)
+        .atmosphereColor('#3388ff')
+        .atmosphereAltitude(0.28)
         .showGraticules(false)
         .width(w)
         .height(h)
+
+        // Country polygons (heat coloring)
+        .polygonsData(polygonData)
+        .polygonCapColor((d: any) => {
+          const name = d.properties?.name;
+          const region = name ? COUNTRY_TO_REGION[name] : null;
+          const gti = region ? gtiMap[region] ?? 0 : 0;
+          return gtiToRgba(gti, 0.4);
+        })
+        .polygonSideColor(() => 'rgba(0,50,120,0.08)')
+        .polygonStrokeColor(() => 'rgba(100,180,255,0.12)')
+        .polygonAltitude((d: any) => {
+          const name = d.properties?.name;
+          const region = name ? COUNTRY_TO_REGION[name] : null;
+          const gti = region ? gtiMap[region] ?? 0 : 0;
+          return 0.005 + gti * 0.0003;
+        })
+        .polygonLabel((d: any) => {
+          const name = d.properties?.name ?? 'Unknown';
+          const region = COUNTRY_TO_REGION[name];
+          const gti = region ? gtiMap[region]?.toFixed(0) ?? '--' : '--';
+          return `<div style="background:rgba(8,10,30,0.92);padding:8px 12px;border-radius:8px;border:1px solid rgba(0,212,255,0.2);font-family:monospace;font-size:11px;color:#e2e8f0;"><b>${name}</b><br/><span style="color:#94a3b8;">Region:</span> ${region ?? '—'} <span style="color:#00d4ff;">GTI ${gti}</span></div>`;
+        })
+        .onPolygonClick((polygon: any) => {
+          const name = polygon?.properties?.name;
+          const region = name ? COUNTRY_TO_REGION[name] : null;
+          if (name && region && onCountryClickRef.current) {
+            onCountryClickRef.current(name, region);
+          }
+        })
 
         // Points layer
         .pointsData([])
         .pointLat((d: any) => d.lat)
         .pointLng((d: any) => d.lng)
-        .pointAltitude((d: any) => 0.01 + d.risk * 0.06)
-        .pointRadius((d: any) => 0.4 + d.risk * 0.9)
+        .pointAltitude((d: any) => 0.02 + d.risk * 0.08)
+        .pointRadius((d: any) => 0.35 + d.risk * 0.8)
         .pointColor((d: any) => d.color)
         .pointLabel((d: any) => buildTooltip(d as GlobeMarker))
         .onPointClick(handlePointClick)
 
-        // Rings layer (pulsing for high risk)
+        // Rings layer
         .ringsData([])
         .ringLat((d: any) => d.lat)
         .ringLng((d: any) => d.lng)
@@ -222,16 +296,30 @@ export default function GlobeVisualization({ events, onMarkerClick }: GlobeVisua
           const b = parseInt(hex.substring(4, 6), 16);
           return `rgba(${r},${g},${b},${riskGlowAlpha((d as GlobeMarker).risk)})`;
         })
-        .ringMaxRadius(4)
-        .ringPropagationSpeed(3)
-        .ringRepeatPeriod(1200);
+        .ringMaxRadius(4.5)
+        .ringPropagationSpeed(2.5)
+        .ringRepeatPeriod(1400)
+
+        // Arc lines between regions
+        .arcsData([])
+        .arcStartLat((d: any) => d.startLat)
+        .arcStartLng((d: any) => d.startLng)
+        .arcEndLat((d: any) => d.endLat)
+        .arcEndLng((d: any) => d.endLng)
+        .arcColor((d: any) => d.color)
+        .arcAltitude(0.15)
+        .arcStroke(0.5)
+        .arcDashLength(0.6)
+        .arcDashGap(0.3)
+        .arcDashAnimateTime(3000)
+        .arcLabel((d: any) => `<div style="background:rgba(8,10,30,0.9);padding:6px 10px;border-radius:6px;border:1px solid rgba(0,212,255,0.2);font-family:monospace;font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.1em;">${(d as ArcData).label}</div>`);
 
       globeRef.current = instance;
 
       const controls = instance.controls();
       if (controls) {
         controls.autoRotate = true;
-        controls.autoRotateSpeed = 0.4;
+        controls.autoRotateSpeed = 0.35;
         controls.enableDamping = true;
         controls.dampingFactor = 0.12;
         controls.minDistance = 180;
@@ -242,11 +330,13 @@ export default function GlobeVisualization({ events, onMarkerClick }: GlobeVisua
 
       const scene = instance.scene();
       if (scene) {
-        const THREE = await import('three');
-        scene.add(new THREE.AmbientLight(0x4466aa, 0.6));
-        const dir = new THREE.DirectionalLight(0x88bbff, 0.8);
-        dir.position.set(1, 1, 1);
-        scene.add(dir);
+        scene.add(new THREE.AmbientLight(0x334488, 0.5));
+        const dir1 = new THREE.DirectionalLight(0x6699ff, 0.7);
+        dir1.position.set(1, 1, 1);
+        scene.add(dir1);
+        const dir2 = new THREE.DirectionalLight(0x2244aa, 0.3);
+        dir2.position.set(-1, -0.5, -1);
+        scene.add(dir2);
       }
 
       setIsReady(true);
@@ -264,14 +354,29 @@ export default function GlobeVisualization({ events, onMarkerClick }: GlobeVisua
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ── Push marker data when events or globe readiness changes ────────────────
   useEffect(() => {
     if (!globeRef.current || !isReady) return;
     globeRef.current.pointsData(markers);
     globeRef.current.ringsData(markers.filter((m) => m.risk >= 0.6));
-  }, [markers, isReady]);
+    globeRef.current.arcsData(arcs);
+  }, [markers, arcs, isReady]);
 
-  // ── Resize handler ─────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!globeRef.current || !isReady) return;
+    globeRef.current.polygonCapColor((d: any) => {
+      const name = d.properties?.name;
+      const region = name ? COUNTRY_TO_REGION[name] : null;
+      const gti = region ? gtiMap[region] ?? 0 : 0;
+      return gtiToRgba(gti, 0.4);
+    });
+    globeRef.current.polygonAltitude((d: any) => {
+      const name = d.properties?.name;
+      const region = name ? COUNTRY_TO_REGION[name] : null;
+      const gti = region ? gtiMap[region] ?? 0 : 0;
+      return 0.005 + gti * 0.0003;
+    });
+  }, [gtiMap, isReady]);
+
   useEffect(() => {
     if (!containerRef.current || !globeRef.current) return;
     const container = containerRef.current;
@@ -284,20 +389,38 @@ export default function GlobeVisualization({ events, onMarkerClick }: GlobeVisua
 
   return (
     <div className="absolute inset-0">
-      {/* Radial glow behind globe */}
-      <div
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-        style={{
-          width: '70vmin',
-          height: '70vmin',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(0,120,255,0.08) 0%, rgba(100,50,200,0.04) 40%, transparent 70%)',
-          filter: 'blur(40px)',
-        }}
-      />
+      {/* Multi-layer atmospheric glow */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        background: 'radial-gradient(ellipse at 50% 50%, rgba(0,80,200,0.10) 0%, rgba(60,30,160,0.05) 30%, rgba(0,0,0,0) 60%)',
+      }} />
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none" style={{
+        width: '80vmin', height: '80vmin', borderRadius: '50%',
+        background: 'radial-gradient(circle, rgba(0,140,255,0.10) 0%, rgba(80,40,200,0.06) 35%, transparent 65%)',
+        filter: 'blur(50px)',
+      }} />
+      {/* Vignette */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        background: 'radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(4,6,14,0.6) 100%)',
+      }} />
 
       <div ref={containerRef} className="w-full h-full" />
       <div className="absolute inset-0 scanline-overlay" />
+
+      {/* Risk level legend */}
+      <div className="absolute bottom-6 left-6 z-20">
+        <div className="text-[9px] font-mono text-slate-600 tracking-wider uppercase mb-2">Risk Level</div>
+        {[
+          { label: 'CRITICAL ≥80', color: 'rgba(239,68,68,0.6)' },
+          { label: 'HIGH ≥60', color: 'rgba(239,68,68,0.35)' },
+          { label: 'MEDIUM ≥35', color: 'rgba(245,158,11,0.3)' },
+          { label: 'LOW <35', color: 'rgba(59,130,246,0.15)' },
+        ].map(l => (
+          <div key={l.label} className="flex items-center gap-2 py-0.5">
+            <span className="h-2 w-4 rounded-sm" style={{ backgroundColor: l.color }} />
+            <span className="text-[8px] font-mono text-slate-600">{l.label}</span>
+          </div>
+        ))}
+      </div>
 
       {!isReady && (
         <div className="absolute inset-0 flex items-center justify-center bg-[#04060e]">

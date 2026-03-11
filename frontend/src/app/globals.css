@@ -127,12 +127,28 @@
     mask-composite: exclude;
     pointer-events: none;
   }
+
+  /* Ticker edge fade masks */
+  .ticker-container {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 60px, black calc(100% - 60px), transparent);
+    mask-image: linear-gradient(to right, transparent, black 60px, black calc(100% - 60px), transparent);
+  }
+
+  /* Skeleton loading shimmer */
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, transparent 0%, rgba(0,212,255,0.04) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
 }
 
 @layer utilities {
   .font-mono-nums {
     font-variant-numeric: tabular-nums;
     font-family: var(--font-mono);
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -144,6 +160,11 @@
 @keyframes ticker {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
 .animate-ticker {
@@ -180,4 +201,13 @@ input[type="range"]::-moz-range-thumb {
   border: 2px solid #00d4ff;
   cursor: pointer;
   box-shadow: 0 0 6px rgba(0,212,255,0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker { animation: none; }
+  .skeleton-shimmer { animation: none; }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

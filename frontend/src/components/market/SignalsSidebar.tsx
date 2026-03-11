@@ -12,14 +12,44 @@ function dirColor(dir: string): string {
   return dir === 'BUY' ? '#22c55e' : '#ef4444';
 }
 
+function SkeletonRow() {
+  return (
+    <div className="px-4 py-3 border-b border-white/[0.03]">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="h-3 w-16 rounded bg-white/[0.04] skeleton-shimmer" />
+          <div className="h-3 w-8 rounded bg-white/[0.04] skeleton-shimmer" />
+        </div>
+        <div className="h-3 w-10 rounded bg-white/[0.04] skeleton-shimmer" />
+      </div>
+      <div className="flex items-center justify-between mt-2">
+        <div className="h-2.5 w-12 rounded bg-white/[0.03] skeleton-shimmer" />
+        <div className="h-2.5 w-14 rounded bg-white/[0.03] skeleton-shimmer" />
+      </div>
+    </div>
+  );
+}
+
 export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
   const [expanded, setExpanded] = useState<string | null>(signals[0]?.symbol ?? null);
-
   const active = signals.find(s => s.symbol === expanded);
+
+  if (signals.length === 0) {
+    return (
+      <div className="flex flex-col h-full">
+        <div className="px-3 py-2 border-b border-white/[0.06]">
+          <span className="text-[9px] font-mono text-slate-600 tracking-wider">SIGNALS</span>
+        </div>
+        {Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)}
+        <div className="flex-1 flex items-center justify-center">
+          <span className="text-[10px] font-mono text-slate-700 tracking-wider">Waiting for signals...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-full">
-      {/* Expanded signal detail */}
       <AnimatePresence mode="wait">
         {active && (
           <motion.div
@@ -43,7 +73,7 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
                   {active.direction}
                 </span>
               </div>
-              <span className="text-base font-bold font-mono text-white">${active.price.toLocaleString()}</span>
+              <span className="text-base font-bold font-mono text-white tabular-nums">${active.price.toLocaleString()}</span>
             </div>
 
             <div className="flex items-center gap-3 mb-3 text-[10px] font-mono text-slate-500">
@@ -53,7 +83,6 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
               </span>
             </div>
 
-            {/* Confidence bar */}
             <div className="mb-3">
               <div className="flex justify-between text-[9px] font-mono text-slate-500 mb-1">
                 <span>Confidence {active.confidence}%</span>
@@ -64,7 +93,7 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
                   className="h-full rounded-full"
                   initial={{ width: 0 }}
                   animate={{ width: `${active.confidence}%` }}
-                  transition={{ duration: 0.8 }}
+                  transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                   style={{
                     background: `linear-gradient(90deg, ${dirColor(active.direction)}60, ${dirColor(active.direction)})`,
                     boxShadow: `0 0 8px ${dirColor(active.direction)}40`,
@@ -73,13 +102,11 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
               </div>
             </div>
 
-            {/* AI Analysis */}
             <div className="mb-3">
               <span className="text-[9px] font-mono text-cyan-400 tracking-wider uppercase block mb-1">AI Analysis</span>
               <p className="text-[11px] text-slate-300 leading-relaxed">{active.analysis}</p>
             </div>
 
-            {/* Risk Factors */}
             <div>
               <span className="text-[9px] font-mono text-amber-400 tracking-wider uppercase block mb-1">Risk Factors</span>
               {active.risk_factors.map((f, i) => (
@@ -92,7 +119,6 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
         )}
       </AnimatePresence>
 
-      {/* Signal list */}
       <div className="px-3 py-2 border-b border-white/[0.06]">
         <span className="text-[9px] font-mono text-slate-600 tracking-wider">
           ALL SIGNALS ({signals.length})
@@ -106,9 +132,10 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
             <button
               key={s.symbol}
               onClick={() => setExpanded(s.symbol)}
-              className={`w-full text-left px-4 py-3 border-b border-white/[0.03] transition-colors ${
-                isActive ? 'bg-white/[0.03]' : 'hover:bg-white/[0.02]'
+              className={`w-full text-left px-4 py-3 border-b border-white/[0.03] transition-all duration-150 ${
+                isActive ? 'bg-white/[0.04] border-l-2' : 'hover:bg-white/[0.02] border-l-2 border-l-transparent'
               }`}
+              style={isActive ? { borderLeftColor: color } : undefined}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -121,7 +148,7 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
                   </span>
                 </div>
                 <span
-                  className="text-xs font-mono font-bold"
+                  className="text-xs font-mono font-bold tabular-nums"
                   style={{ color: s.change_pct >= 0 ? '#22c55e' : '#ef4444' }}
                 >
                   {s.change_pct >= 0 ? '+' : ''}{s.change_pct}%
@@ -129,7 +156,7 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
               </div>
               <div className="flex items-center justify-between mt-1">
                 <span className="text-[10px] text-slate-500 capitalize">{s.asset_class}</span>
-                <span className="text-[11px] font-mono text-slate-400">${s.price.toLocaleString()}</span>
+                <span className="text-[11px] font-mono text-slate-400 tabular-nums">${s.price.toLocaleString()}</span>
               </div>
             </button>
           );

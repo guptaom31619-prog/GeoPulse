@@ -48,18 +48,20 @@ export default function LiveEventsFeed({ events, isLoading }: LiveEventsFeedProp
         <div className="flex items-center gap-2">
           <div className="relative h-2 w-2">
             <motion.span
-              className="absolute inset-0 rounded-full bg-red-500"
-              animate={{ scale: [1, 1.8, 1], opacity: [0.8, 0, 0.8] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
+              className="absolute inset-0 rounded-full bg-green-500"
+              animate={{ scale: [1, 2, 1], opacity: [0.6, 0, 0.6] }}
+              transition={{ duration: 2, repeat: Infinity }}
             />
-            <span className="relative block h-2 w-2 rounded-full bg-red-500" style={{ boxShadow: '0 0 6px #ef444480' }} />
+            <span className="relative block h-2 w-2 rounded-full bg-green-500" style={{ boxShadow: '0 0 6px rgba(34,197,94,0.6)' }} />
           </div>
           <h2 className="text-xs font-semibold text-slate-300 tracking-[0.15em] uppercase">
             Live Events Feed
           </h2>
+          <span className="text-[9px] font-mono text-slate-600">·</span>
+          <span className="text-[9px] font-mono text-green-500/70">{sorted.length} events</span>
         </div>
-        <span className="text-[10px] font-mono text-slate-600">
-          {sorted.length} events
+        <span className="text-[10px] font-mono text-slate-600 tabular-nums">
+          {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'UTC' })} UTC
         </span>
       </div>
 
