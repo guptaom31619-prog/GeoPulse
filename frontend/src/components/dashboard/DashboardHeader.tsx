@@ -76,7 +76,7 @@ export default function DashboardHeader({
   }, []);
 
   return (
-    <header className="relative z-30 flex items-center justify-between px-5 h-14 border-b border-white/[0.06] bg-[#060a18]/80 backdrop-blur-xl">
+    <header className="relative z-30 flex items-center justify-between px-5 h-14 border-b border-white/[0.04] bg-[#03070f]/90 backdrop-blur-xl">
       {/* Left — logo + GTI */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">

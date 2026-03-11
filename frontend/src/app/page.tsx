@@ -68,14 +68,9 @@ export default function DashboardPage() {
     ? `${Math.round((Date.now() - lastUpdated.getTime()) / 1000)}s ago`
     : 'Connecting...';
 
-  const handleCountryClick = useCallback((country: string, region: string) => {
-    setActiveTab('geo-map');
-    void country;
-    void region;
-  }, []);
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-[#04060e]">
+    <div className="h-screen flex flex-col overflow-hidden bg-[#03070f]">
       <DashboardHeader
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -108,7 +103,6 @@ export default function DashboardPage() {
                 prediction={prediction}
                 regions={regions}
                 signals={signals}
-                onCountryClick={handleCountryClick}
               />
             </motion.div>
           )}
@@ -138,7 +132,7 @@ export default function DashboardPage() {
         initial={{ y: 8, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, delay: 0.3 }}
-        className="relative z-20 h-9 flex items-center border-t border-white/[0.06] bg-[#060a18]/80 backdrop-blur-xl"
+        className="relative z-20 h-9 flex items-center border-t border-white/[0.04] bg-[#03070f]/90 backdrop-blur-xl"
       >
         <div className="flex items-center gap-3 px-4 border-r border-white/[0.06] h-full">
           <span className="text-[9px] font-mono text-slate-500 tracking-wider">GTI TREND</span>

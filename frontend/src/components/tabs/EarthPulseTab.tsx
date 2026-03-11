@@ -23,7 +23,6 @@ interface EarthPulseTabProps {
   prediction: PredictionData;
   regions: RegionGTI[];
   signals: Signal[];
-  onCountryClick?: (country: string, region: string) => void;
 }
 
 export default function EarthPulseTab({
@@ -32,7 +31,6 @@ export default function EarthPulseTab({
   prediction,
   regions,
   signals,
-  onCountryClick,
 }: EarthPulseTabProps) {
   const [showSignals, setShowSignals] = useState(false);
 
@@ -54,17 +52,16 @@ export default function EarthPulseTab({
         <LiveEventsFeed events={events} isLoading={isLoading} />
       </motion.aside>
 
-      {/* Center — Globe with regions + country click */}
-      <div className="flex-1 relative overflow-hidden">
+      {/* Center — Globe with hex polygons */}
+      <div className="flex-1 relative overflow-hidden bg-[#03070f]">
         <GlobeVisualization
           events={events}
           regions={regions}
-          onCountryClick={onCountryClick}
         />
 
         {/* Floating badges */}
         <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#080a19]/80 border border-green-500/20 backdrop-blur-md">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#03070f]/85 border border-green-500/15 backdrop-blur-md">
             <motion.span
               className="h-2 w-2 rounded-full bg-green-500"
               animate={{ boxShadow: ['0 0 4px rgba(34,197,94,0.4)', '0 0 10px rgba(34,197,94,0.8)', '0 0 4px rgba(34,197,94,0.4)'] }}
@@ -75,7 +72,7 @@ export default function EarthPulseTab({
             <span className="text-[9px] font-mono text-slate-500">{stats.regions} regions</span>
           </div>
           {regions.length > 0 && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#080a19]/80 border border-cyan-500/20 backdrop-blur-md">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#03070f]/85 border border-cyan-500/15 backdrop-blur-md">
               <span className="text-[10px] font-mono text-slate-400 tracking-wider">Global GTI</span>
               <span className="text-xs font-bold font-mono text-cyan-400 tabular-nums">
                 {(regions.reduce((s, r) => s + r.gti_score, 0) / regions.length).toFixed(1)}
@@ -86,7 +83,7 @@ export default function EarthPulseTab({
 
         {/* Arc legend */}
         <div className="absolute top-4 right-4 z-20">
-          <div className="px-3 py-2 rounded-lg bg-[#080a19]/80 border border-white/[0.06] backdrop-blur-md">
+          <div className="px-3 py-2 rounded-lg bg-[#03070f]/85 border border-white/[0.04] backdrop-blur-md">
             <div className="text-[8px] font-mono text-slate-600 tracking-wider mb-1.5">ARC TYPES</div>
             {[
               { label: 'Military', color: 'rgba(239,68,68,0.6)' },
