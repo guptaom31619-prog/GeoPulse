@@ -71,17 +71,21 @@ jobs:
       - name: Validate all module imports
         run: |
           python -c "
+          # Models (8)
           from models.database import Base
           from models.article import NewsArticle
+          from models.event import GeopoliticalEvent
           from models.news_event import NewsEvent
           from models.geopolitical_index import GeopoliticalIndex
           from models.narrative import NewsNarrative
           from models.global_summary import GlobalSummary
+          from models.tension_index import TensionIndex
           from models.schemas import (
               NarrativeListResponse, NarrativeResponse,
               SummaryResponse, PredictionResponse,
               GlobalRiskResponse, RegionGTIResponse,
           )
+          # Routers (9)
           from routers.health import router
           from routers.events import router
           from routers.news import router
@@ -90,16 +94,21 @@ jobs:
           from routers.narratives import router
           from routers.summary import router
           from routers.market import router
+          from routers.globe import router
+          # Services (12)
           from services.market_data import get_prices, get_candles
           from services.signal_engine import generate_signals, get_cached_signals
           from services.scenario_engine import run_scenario
-          from services.intelligence_summary import generate_intelligence_summary
-          from services.narrative_engine import detect_narratives
-          from services.prediction_engine import run_prediction
-          from services.tension_index import recalculate_gti
+          from services.intelligence_summary import generate_intelligence_summary, get_latest_summary
+          from services.narrative_engine import detect_narratives, get_latest_narratives
+          from services.prediction_engine import run_prediction, get_latest_prediction
+          from services.tension_index import recalculate_gti, get_global_risk
           from services.ai_pipeline import process_unprocessed_articles
           from services.news_pipeline import run_ingestion
-          print('All imports OK')
+          from services.ml_service import MLService
+          from services.news_service import NewsService
+          from services.tension_service import TensionService
+          print('All 9 routers, 12 services, 8 models, schemas — OK')
           "
 
       - name: Validate FastAPI app loads
@@ -107,6 +116,6 @@ jobs:
           python -c "
           from main import app
           routes = [r.path for r in app.routes]
-          assert '/api/v1/health' in routes or any('/health' in r for r in routes), 'Health route missing'
+          assert any('/health' in r for r in routes), 'Health route missing'
           print(f'App loaded: {len(routes)} routes registered')
           "

@@ -3,6 +3,7 @@
 .env.local
 .env.*.local
 *.env
+backend/.env
 !.env.example
 !backend/.env.example
 
@@ -56,6 +57,12 @@ htmlcov/
 *.log
 npm-debug.log*
 
-# ─── Misc ────────────────────────────────────
-*.bak
+# ─── Temp / Exploration ─────────────────────
 *.tmp
+*.bak
+*-screenshots/
+gt-explore/
+geotrade-screenshots/
+geopulse-screenshots/
+screenshot-*.mjs
+explore-*.mjs

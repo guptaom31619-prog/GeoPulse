@@ -190,10 +190,35 @@ class CandleResponse(BaseModel):
     candles: list[CandleData]
 
 
+class TradeSetup(BaseModel):
+    entry: float
+    stop_loss: float
+    target: float
+    risk_reward: float
+    risk_amount: float
+    reward_amount: float
+    max_position_pct: float
+
+
+class TriggeringEvent(BaseModel):
+    title: str
+    type: str
+    type_label: str | None = None
+    severity: float
+    region: str | None = None
+    age_hours: float | None = None
+
+
+class AIReasoningStep(BaseModel):
+    title: str
+    detail: str
+
+
 class SignalItem(BaseModel):
     symbol: str
     display: str
     name: str
+    description: str = ""
     asset_class: str
     direction: str
     confidence: float
@@ -204,6 +229,17 @@ class SignalItem(BaseModel):
     risk_factors: list[str]
     sectors: list[str]
     generated_at: str | None = None
+    bull_strength: int = 50
+    bear_strength: int = 50
+    trade_setup: TradeSetup | None = None
+    atr_pct: float = 1.5
+    triggering_event: TriggeringEvent | None = None
+    tags: list[str] = []
+    ai_reasoning: list[AIReasoningStep] = []
+    geo_sensitivity: list[str] = []
+    timeframe: str = "short-term"
+    volatility: str = "MEDIUM VOLATILITY"
+    reliability_score: float = 70.0
 
 
 class SignalsResponse(BaseModel):

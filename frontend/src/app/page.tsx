@@ -115,6 +115,7 @@ export default function DashboardPage() {
                 candles={candles}
                 selectedAsset={selectedAsset}
                 onSelectAsset={setSelectedAsset}
+                newsEvents={events}
               />
             </motion.div>
           )}
@@ -132,11 +133,17 @@ export default function DashboardPage() {
         initial={{ y: 8, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, delay: 0.3 }}
-        className="relative z-20 h-9 flex items-center border-t border-white/[0.04] bg-[#03070f]/90 backdrop-blur-xl"
+        className="relative z-20 h-9 flex items-center border-t border-white/[0.04] bg-[#030810]/95 backdrop-blur-xl glow-border-top"
       >
         <div className="flex items-center gap-3 px-4 border-r border-white/[0.06] h-full">
           <span className="text-[9px] font-mono text-slate-500 tracking-wider">GTI TREND</span>
-          <span className="text-xs font-bold font-mono text-[#00f2ff] tabular-nums">
+          <span
+            className="text-xs font-bold font-mono tabular-nums"
+            style={{
+              color: globalGTI >= 60 ? '#ef4444' : globalGTI >= 40 ? '#f59e0b' : '#00f2ff',
+              textShadow: `0 0 8px ${globalGTI >= 60 ? 'rgba(239,68,68,0.3)' : globalGTI >= 40 ? 'rgba(245,158,11,0.3)' : 'rgba(0,242,255,0.3)'}`,
+            }}
+          >
             {globalGTI.toFixed(1)}
           </span>
         </div>
@@ -144,9 +151,16 @@ export default function DashboardPage() {
           <NewsTicker events={events} />
         </div>
         <div className="flex items-center gap-4 px-4 border-l border-white/[0.06] h-full">
-          <span className="text-[9px] font-mono text-slate-600 tracking-wider tabular-nums">
-            UPDATED: {refreshLabel}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <motion.div
+              className="h-1 w-1 rounded-full bg-green-400"
+              animate={{ opacity: [0.3, 1, 0.3] }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+            />
+            <span className="text-[9px] font-mono text-slate-500 tracking-wider tabular-nums" suppressHydrationWarning>
+              {refreshLabel}
+            </span>
+          </div>
         </div>
       </motion.footer>
     </div>

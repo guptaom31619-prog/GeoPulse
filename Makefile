@@ -76,10 +76,12 @@ test-imports: ## Verify all backend modules import without error
 	cd backend && $(VENV)/python -c "\
 from models.database import Base;\
 from models.article import NewsArticle;\
+from models.event import GeopoliticalEvent;\
 from models.news_event import NewsEvent;\
 from models.geopolitical_index import GeopoliticalIndex;\
 from models.narrative import NewsNarrative;\
 from models.global_summary import GlobalSummary;\
+from models.tension_index import TensionIndex;\
 from models.schemas import NarrativeListResponse, NarrativeResponse, SummaryResponse, PredictionResponse, GlobalRiskResponse, RegionGTIResponse;\
 from routers.health import router;\
 from routers.events import router;\
@@ -89,6 +91,7 @@ from routers.predictions import router;\
 from routers.narratives import router;\
 from routers.summary import router;\
 from routers.market import router;\
+from routers.globe import router;\
 from services.market_data import get_prices, get_candles;\
 from services.signal_engine import generate_signals, get_cached_signals;\
 from services.scenario_engine import run_scenario;\
@@ -98,7 +101,10 @@ from services.prediction_engine import run_prediction, get_latest_prediction;\
 from services.tension_index import recalculate_gti, get_global_risk;\
 from services.ai_pipeline import process_unprocessed_articles;\
 from services.news_pipeline import run_ingestion;\
-print('All 8 routers, 9 services, 6 models, schemas — OK')"
+from services.ml_service import MLService;\
+from services.news_service import NewsService;\
+from services.tension_service import TensionService;\
+print('All 9 routers, 12 services, 8 models, schemas — OK')"
 
 check: test-imports lint-frontend ## Full CI check (imports + lint + build)
 	@$(MAKE) build-frontend
@@ -135,3 +141,8 @@ clean: stop ## Stop + remove node_modules, venv, caches
 	rm -rf backend/venv backend/__pycache__ backend/**/__pycache__
 	docker compose down -v 2>/dev/null || true
 	@echo "\033[32m✓ Cleaned.\033[0m"
+
+kill-ports: ## Kill processes on ports 3000 and 8000
+	-@lsof -ti:3000 | xargs kill -9 2>/dev/null
+	-@lsof -ti:8000 | xargs kill -9 2>/dev/null
+	@echo "\033[32m✓ Ports 3000 and 8000 freed.\033[0m"

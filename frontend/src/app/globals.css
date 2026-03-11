@@ -39,7 +39,7 @@
 
 @layer components {
   .glass-panel {
-    background: var(--color-surface);
+    background: linear-gradient(135deg, rgba(0, 10, 35, 0.92), rgba(0, 5, 20, 0.95));
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     border: 1px solid var(--color-border);
@@ -47,30 +47,30 @@
   }
 
   .glass-panel-flush {
-    background: var(--color-surface);
+    background: linear-gradient(180deg, rgba(0, 8, 28, 0.94), rgba(0, 4, 16, 0.97));
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
   }
 
   .neon-glow-blue {
     box-shadow:
-      0 0 10px rgba(0, 242, 255, 0.10),
-      0 0 40px rgba(0, 242, 255, 0.04),
-      inset 0 0 20px rgba(0, 242, 255, 0.02);
+      0 0 12px rgba(0, 242, 255, 0.15),
+      0 0 40px rgba(0, 242, 255, 0.06),
+      inset 0 0 20px rgba(0, 242, 255, 0.03);
   }
 
   .neon-glow-purple {
     box-shadow:
-      0 0 10px rgba(168, 85, 247, 0.10),
-      0 0 40px rgba(168, 85, 247, 0.04),
-      inset 0 0 20px rgba(168, 85, 247, 0.02);
+      0 0 12px rgba(168, 85, 247, 0.15),
+      0 0 40px rgba(168, 85, 247, 0.06),
+      inset 0 0 20px rgba(168, 85, 247, 0.03);
   }
 
   .neon-glow-red {
     box-shadow:
-      0 0 10px rgba(239, 68, 68, 0.10),
-      0 0 40px rgba(239, 68, 68, 0.04),
-      inset 0 0 20px rgba(239, 68, 68, 0.02);
+      0 0 12px rgba(239, 68, 68, 0.15),
+      0 0 40px rgba(239, 68, 68, 0.06),
+      inset 0 0 20px rgba(239, 68, 68, 0.03);
   }
 
   .text-glow-blue {
@@ -222,6 +222,41 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(0, 242, 255, 0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 242, 255, 0.015) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .glow-border-top {
+    position: relative;
+  }
+  .glow-border-top::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 242, 255, 0.3), transparent);
+    pointer-events: none;
+  }
+
+  .glow-border-bottom {
+    position: relative;
+  }
+  .glow-border-bottom::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 242, 255, 0.25), transparent);
+    pointer-events: none;
+  }
 
 /* ─── Keyframes ─────────────────────────────────────────── */
 

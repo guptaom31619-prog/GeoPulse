@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ApiNewsEvent } from '@/hooks/useEventsPolling';
 
@@ -32,6 +32,20 @@ const itemVariants = {
 };
 
 export default function LiveEventsFeed({ events, isLoading }: LiveEventsFeedProps) {
+  const [utcTime, setUtcTime] = useState('');
+
+  useEffect(() => {
+    const tick = () =>
+      setUtcTime(
+        new Date().toLocaleTimeString('en-US', {
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'UTC',
+        }),
+      );
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+
   const sorted = useMemo(
     () => [...events].sort((a, b) => {
       const da = a.created_at ? new Date(a.created_at).getTime() : 0;
@@ -49,19 +63,18 @@ export default function LiveEventsFeed({ events, isLoading }: LiveEventsFeedProp
           <div className="relative h-2 w-2">
             <motion.span
               className="absolute inset-0 rounded-full bg-[#00f2ff]"
-              animate={{ scale: [1, 2, 1], opacity: [0.6, 0, 0.6] }}
+              animate={{ scale: [1, 2.5, 1], opacity: [0.6, 0, 0.6] }}
               transition={{ duration: 2, repeat: Infinity }}
             />
-            <span className="relative block h-2 w-2 rounded-full bg-[#00f2ff]" style={{ boxShadow: '0 0 6px rgba(0,242,255,0.6)' }} />
+            <span className="relative block h-2 w-2 rounded-full bg-[#00f2ff]" style={{ boxShadow: '0 0 8px rgba(0,242,255,0.6)' }} />
           </div>
-          <h2 className="text-xs font-semibold text-slate-300 tracking-[0.15em] uppercase">
-            Live Events Feed
+          <h2 className="text-[10px] font-bold text-slate-300 tracking-[0.15em] uppercase">
+            Live Events
           </h2>
-          <span className="text-[9px] font-mono text-slate-600">·</span>
-          <span className="text-[9px] font-mono text-[#00f2ff]/60">{sorted.length} events</span>
+          <span className="text-[9px] font-mono text-[#00f2ff]/50 bg-[#00f2ff]/5 px-1.5 py-0.5 rounded border border-[#00f2ff]/10">{sorted.length}</span>
         </div>
-        <span className="text-[10px] font-mono text-slate-600 tabular-nums">
-          {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'UTC' })} UTC
+        <span className="text-[9px] font-mono text-slate-600 tabular-nums" suppressHydrationWarning>
+          {utcTime ? `${utcTime} UTC` : ''}
         </span>
       </div>
 

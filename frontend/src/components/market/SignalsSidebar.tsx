@@ -6,10 +6,19 @@ import type { Signal } from '@/hooks/useSignals';
 
 interface SignalsSidebarProps {
   signals: Signal[];
+  region?: string;
+  country?: string;
+  regionGTI?: number;
 }
 
 function dirColor(dir: string): string {
   return dir === 'BUY' ? '#22c55e' : '#ef4444';
+}
+
+function gtiColor(gti: number): string {
+  if (gti >= 65) return '#ef4444';
+  if (gti >= 40) return '#f59e0b';
+  return '#10b981';
 }
 
 function SkeletonRow() {
@@ -30,7 +39,7 @@ function SkeletonRow() {
   );
 }
 
-export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
+export default function SignalsSidebar({ signals, region, country, regionGTI }: SignalsSidebarProps) {
   const [expanded, setExpanded] = useState<string | null>(signals[0]?.symbol ?? null);
   const active = signals.find(s => s.symbol === expanded);
 
@@ -50,6 +59,7 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
 
   return (
     <div className="flex flex-col h-full">
+      {/* Active signal detail */}
       <AnimatePresence mode="wait">
         {active && (
           <motion.div
@@ -77,12 +87,13 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
             </div>
 
             <div className="flex items-center gap-3 mb-3 text-[10px] font-mono text-slate-500">
-              <span>{active.asset_class} / Global</span>
+              <span className="capitalize">{active.asset_class} / {region ?? 'Global'}</span>
               <span style={{ color: active.change_pct >= 0 ? '#22c55e' : '#ef4444' }}>
                 {active.change_pct >= 0 ? '+' : ''}{active.change_pct}%
               </span>
             </div>
 
+            {/* Confidence / Uncertainty */}
             <div className="mb-3">
               <div className="flex justify-between text-[9px] font-mono text-slate-500 mb-1">
                 <span>Confidence {active.confidence}%</span>
@@ -102,11 +113,13 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
               </div>
             </div>
 
+            {/* AI Analysis */}
             <div className="mb-3">
               <span className="text-[9px] font-mono text-[#00f2ff] tracking-wider uppercase block mb-1">AI Analysis</span>
               <p className="text-[11px] text-slate-300 leading-relaxed">{active.analysis}</p>
             </div>
 
+            {/* Risk Factors */}
             <div>
               <span className="text-[9px] font-mono text-amber-400 tracking-wider uppercase block mb-1">Risk Factors</span>
               {active.risk_factors.map((f, i) => (
@@ -119,10 +132,32 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
         )}
       </AnimatePresence>
 
-      <div className="px-3 py-2 border-b border-white/[0.04]">
+      {/* Region info banner (when from globe click) */}
+      {region && country && (
+        <div className="px-4 py-2 border-b border-white/[0.04] bg-white/[0.01]">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] text-slate-400">{country}</span>
+              <span className="text-[9px] text-slate-600">•</span>
+              <span className="text-[10px] text-slate-500">{region}</span>
+            </div>
+            {regionGTI !== undefined && regionGTI > 0 && (
+              <span className="text-[10px] font-bold font-mono" style={{ color: gtiColor(regionGTI) }}>
+                GTI {regionGTI.toFixed(0)}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* All signals list */}
+      <div className="px-3 py-2 border-b border-white/[0.04] flex items-center justify-between">
         <span className="text-[9px] font-mono text-slate-600 tracking-wider">
           ALL SIGNALS ({signals.length})
         </span>
+        {region && (
+          <span className="text-[8px] font-mono text-[#00f2ff]/50 tracking-wider">{region}</span>
+        )}
       </div>
       <div className="flex-1 overflow-y-auto">
         {signals.map(s => {
@@ -157,6 +192,16 @@ export default function SignalsSidebar({ signals }: SignalsSidebarProps) {
               <div className="flex items-center justify-between mt-1">
                 <span className="text-[10px] text-slate-500 capitalize">{s.asset_class}</span>
                 <span className="text-[11px] font-mono text-slate-400 tabular-nums">${s.price.toLocaleString()}</span>
+              </div>
+              {/* Confidence mini bar */}
+              <div className="mt-1.5 h-1 rounded-full bg-white/[0.03] overflow-hidden">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${s.confidence}%`,
+                    background: `linear-gradient(90deg, ${color}40, ${color})`,
+                  }}
+                />
               </div>
             </button>
           );
