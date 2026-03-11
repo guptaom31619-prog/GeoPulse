@@ -1,239 +1,229 @@
-# GeoPulse — Global Geopolitical Intelligence Platform
+# GeoPulse
 
-Real-time geopolitical event tracking with 3D globe visualization, ML-powered sentiment analysis, and global tension indices.
+Real-time geopolitical intelligence platform with a 3D globe dashboard, ML-powered event analysis, and automated risk scoring.
 
 ## Architecture
 
 ```
 GeoPulse/
-├── frontend/          Next.js 14 + TypeScript + TailwindCSS + Three.js + Globe.gl
-├── backend/           Python FastAPI + SQLAlchemy (async) + Pydantic
-├── ml/                HuggingFace Transformers (Sentiment + Zero-Shot Classification)
-├── data/              PostgreSQL schema + seed data
-└── docker-compose.yml Full-stack orchestration
+├── frontend/       Next.js 14 · TypeScript · TailwindCSS · Globe.gl · Framer Motion
+├── backend/        Python FastAPI · SQLAlchemy (async) · APScheduler
+├── data/           PostgreSQL schema (Supabase-ready)
+├── .github/        CI/CD (GitHub Actions)
+├── Makefile        One-command dev, lint, build
+└── docker-compose.yml
 ```
 
 ### Tech Stack
 
-| Layer    | Technology                                           |
-|----------|------------------------------------------------------|
-| Frontend | Next.js 14, TypeScript, TailwindCSS, Three.js, globe.gl |
-| Backend  | FastAPI, SQLAlchemy (async), Pydantic, Uvicorn       |
-| ML/AI    | HuggingFace Transformers, DistilBERT, BART-MNLI     |
-| Database | PostgreSQL 16                                        |
-| Infra    | Docker, Docker Compose                               |
+| Layer      | Technology                                                           |
+| ---------- | -------------------------------------------------------------------- |
+| Frontend   | Next.js 14, TypeScript, TailwindCSS, Three.js, globe.gl, Framer Motion |
+| Backend    | FastAPI, SQLAlchemy (async), Pydantic, APScheduler, Uvicorn          |
+| ML / AI    | HuggingFace Transformers (DistilBERT, BART-MNLI), LightGBM, BERTopic |
+| Database   | PostgreSQL 16 (Supabase or Docker)                                   |
+| CI/CD      | GitHub Actions (lint + build + import validation)                    |
+| Infra      | Docker, Docker Compose                                               |
 
 ## Features
 
-- **3D Globe Visualization** — Interactive rotating globe with event markers, severity-based ring pulses, and camera fly-to
-- **Clickable Regions** — Regional tension panel with drill-down
-- **Event Markers** — Color-coded by category (conflict, diplomacy, economy, etc.) with severity-scaled size
-- **News Ingestion Pipeline** — POST raw text → ML pipeline → classified + scored event stored in DB
-- **Sentiment Analysis** — DistilBERT-based sentiment scoring with normalized -1 to +1 scale
-- **Event Classification** — Zero-shot classification into 8 geopolitical categories via BART-MNLI
-- **Geopolitical Tension Score** — Per-region and global tension indices with trend tracking
-- **REST API** — Full CRUD + globe data endpoints at `/api/v1`
+- **3D Globe Dashboard** — Interactive rotating globe with event markers, severity-based pulsing rings, and real-time data refresh
+- **Live Events Feed** — Animated scrollable feed of geopolitical events with risk-level indicators
+- **News Ingestion Pipeline** — Automated RSS feed ingestion every 10 minutes
+- **Sentiment Analysis** — DistilBERT-based scoring normalized to -1 → +1
+- **Event Classification** — Zero-shot classification into 9 categories (military conflict, economic sanctions, trade policy, elections, diplomacy, energy markets, technology policy, civil unrest, neutral)
+- **Geopolitical Tension Index (GTI)** — Per-region risk scores recalculated every 15 minutes
+- **Macro Risk Predictions** — LightGBM model predicting volatility spike probability, market bias, and macro risk level
+- **Narrative Detection** — BERTopic clustering to identify emerging geopolitical narratives
+- **Intelligence Summary** — Template-based NLG producing 3-5 sentence global risk briefings
+- **Macro Risk Panel** — Animated dashboard panel showing ML prediction outputs with Framer Motion transitions
 
 ## Quick Start
 
-### Option 1: Docker Compose (Recommended)
-
-```bash
-# Clone and enter project
-cd GeoPulse
-
-# Start all services (PostgreSQL + Backend + Frontend)
-docker compose up --build
-
-# Services:
-#   Frontend:  http://localhost:3000
-#   Backend:   http://localhost:8000
-#   API Docs:  http://localhost:8000/docs
-#   Database:  localhost:5432
-```
-
-### Option 2: Manual Setup
-
-#### Prerequisites
+### Prerequisites
 
 - Node.js 20+
-- Python 3.11+
-- PostgreSQL 16+
+- Python 3.11+ (3.13 recommended)
+- PostgreSQL 16+ (Supabase or Docker)
 
-#### 1. Database
-
-```bash
-# Start PostgreSQL (or use Docker for just the DB)
-docker compose up db -d
-
-# Or manually create the database and run schema:
-createdb geopulse
-psql -d geopulse -f data/schema.sql
-psql -d geopulse -f data/seeds/sample_events.sql
-```
-
-#### 2. Backend
+### 1. Clone and install
 
 ```bash
-cd backend
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Configure environment
-cp .env.example .env
-# Edit .env with your database URL if needed
-
-# Start server
-uvicorn main:app --reload --port 8000
+git clone https://github.com/om-gupta-30/GeoPulse.git
+cd GeoPulse
+make install
 ```
 
-The API will be available at `http://localhost:8000` with interactive docs at `/docs`.
-
-#### 3. ML Models (Optional — downloads on first use)
+### 2. Configure environment
 
 ```bash
-cd ml
-pip install -r requirements.txt
+cp .env.example backend/.env
+# Edit backend/.env with your Supabase connection string
 ```
 
-Models (~500MB total) download automatically on first inference call. To pre-download:
+### 3. Set up the database
 
-```python
-from transformers import pipeline
-pipeline("sentiment-analysis", model="distilbert-base-uncased-finetuned-sst-2-english")
-pipeline("zero-shot-classification", model="facebook/bart-large-mnli")
-```
-
-#### 4. Frontend
+Run the SQL in `data/supabase_setup.sql` in your Supabase SQL editor, or if using Docker:
 
 ```bash
-cd frontend
-
-# Install dependencies
-npm install --legacy-peer-deps
-
-# Configure environment
-echo "NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1" > .env.local
-
-# Start dev server
-npm run dev
+make dev-db
 ```
 
-Open `http://localhost:3000` to view the app.
+### 4. Start development
+
+```bash
+make dev
+```
+
+| Service  | URL                              |
+| -------- | -------------------------------- |
+| Frontend | http://localhost:3000             |
+| Backend  | http://localhost:8000             |
+| API Docs | http://localhost:8000/docs        |
+
+### Docker Compose (full stack)
+
+```bash
+docker compose up --build
+```
 
 ## API Endpoints
 
-| Method | Endpoint                    | Description                              |
-|--------|-----------------------------|------------------------------------------|
-| GET    | `/api/v1/health`            | Health check                             |
-| GET    | `/api/v1/events/`           | List events (paginated, filterable)      |
-| GET    | `/api/v1/events/recent/`    | Recent events (last N hours)             |
-| GET    | `/api/v1/events/{id}`       | Get single event                         |
-| POST   | `/api/v1/events/ingest`     | Ingest news → ML pipeline → store        |
-| GET    | `/api/v1/globe/data`        | All globe data (events + tensions)       |
-| GET    | `/api/v1/globe/regions`     | Regional tension scores                  |
-| GET    | `/api/v1/globe/regions/{r}` | Region detail (events + tension)         |
+All endpoints are prefixed with `/api/v1`.
 
-### Example: Ingest a News Item
+| Method | Endpoint                | Description                                |
+| ------ | ----------------------- | ------------------------------------------ |
+| GET    | `/health`               | Health check                               |
+| GET    | `/news/latest`          | Latest ingested articles                   |
+| POST   | `/news/ingest`          | Trigger manual news ingestion              |
+| GET    | `/events/latest`        | Latest ML-processed events                 |
+| POST   | `/events/process`       | Trigger AI pipeline on unprocessed articles |
+| GET    | `/events/`              | List events (paginated)                    |
+| GET    | `/events/recent/`       | Recent events (last N hours)               |
+| GET    | `/events/{id}`          | Single event by ID                         |
+| POST   | `/events/ingest`        | Ingest raw text → ML pipeline → store      |
+| GET    | `/risk/global`          | Global + regional GTI scores               |
+| POST   | `/risk/recalculate`     | Trigger GTI recalculation                  |
+| GET    | `/predictions/latest`   | Latest macro risk predictions              |
+| POST   | `/predictions/run`      | Trigger prediction engine                  |
+| GET    | `/narratives/latest`    | Latest detected narratives                 |
+| POST   | `/narratives/detect`    | Trigger narrative detection                |
+| GET    | `/summary/latest`       | Latest intelligence summary                |
+| POST   | `/summary/generate`     | Trigger summary generation                 |
+| GET    | `/globe/data`           | Globe visualization data (events + tensions) |
+| GET    | `/globe/regions`        | Regional tension list                      |
+| GET    | `/globe/regions/{name}` | Region detail                              |
 
-```bash
-curl -X POST http://localhost:8000/api/v1/events/ingest \
-  -H "Content-Type: application/json" \
-  -d '{
-    "text": "NATO allies agree to increase defense spending amid rising tensions on eastern border",
-    "source_name": "Reuters",
-    "url": "https://example.com/article"
-  }'
-```
+## Scheduled Jobs
+
+| Job                    | Interval | Description                                   |
+| ---------------------- | -------- | --------------------------------------------- |
+| News Ingestion         | 10 min   | Fetch articles from RSS feeds                 |
+| AI Processing          | 10 min   | Sentiment + classification on new articles    |
+| GTI Recalculation      | 15 min   | Recompute regional tension indices            |
+| Prediction Engine      | 30 min   | LightGBM macro risk predictions               |
+| Narrative Detection    | 30 min   | BERTopic clustering on recent articles        |
+| Intelligence Summary   | 30 min   | Generate NLG global risk briefing             |
 
 ## Project Structure
 
 ```
 backend/
-├── main.py              # FastAPI app entry point
-├── config/settings.py   # Environment-based configuration
+├── main.py                 FastAPI app + scheduler setup
+├── config/settings.py      Pydantic environment config
 ├── models/
-│   ├── database.py      # Async SQLAlchemy engine + session
-│   ├── event.py         # GeopoliticalEvent ORM model
-│   ├── tension_index.py # TensionIndex ORM model
-│   └── schemas.py       # Pydantic request/response schemas
+│   ├── database.py         Async SQLAlchemy engine + session
+│   ├── article.py          NewsArticle ORM
+│   ├── news_event.py       NewsEvent ORM (ML-processed)
+│   ├── geopolitical_index.py  GeopoliticalIndex ORM (GTI)
+│   ├── narrative.py        NewsNarrative ORM
+│   ├── global_summary.py   GlobalSummary ORM
+│   └── schemas.py          Pydantic request/response schemas
 ├── routers/
-│   ├── events.py        # /events CRUD + ingestion
-│   ├── globe.py         # /globe data endpoints
-│   └── health.py        # /health check
+│   ├── health.py           /health
+│   ├── news.py             /news
+│   ├── events.py           /events
+│   ├── risk.py             /risk
+│   ├── predictions.py      /predictions
+│   ├── narratives.py       /narratives
+│   ├── summary.py          /summary
+│   └── globe.py            /globe
 ├── services/
-│   ├── ml_service.py    # ML inference (singleton, lazy loading)
-│   ├── news_service.py  # News CRUD + ingestion logic
-│   └── tension_service.py # Tension score calculation
-└── utils/helpers.py     # Coord→region mapping, tension calc, text sanitizer
+│   ├── news_pipeline.py    RSS ingestion
+│   ├── ai_pipeline.py      Sentiment + classification
+│   ├── tension_index.py    GTI calculation
+│   ├── prediction_engine.py  LightGBM predictions
+│   ├── narrative_engine.py BERTopic clustering
+│   └── intelligence_summary.py  Template-based NLG
+└── utils/helpers.py        Region mapping, text sanitization
 
 frontend/src/
 ├── app/
-│   ├── layout.tsx       # Root layout (Inter + JetBrains Mono fonts)
-│   ├── page.tsx         # Main dashboard page
-│   ├── globals.css      # TailwindCSS + custom glassmorphism utilities
-│   └── loading.tsx      # Loading state
+│   ├── layout.tsx          Root layout
+│   ├── page.tsx            Main dashboard
+│   ├── globals.css         TailwindCSS + custom utilities
+│   └── loading.tsx         Loading state
 ├── components/
-│   ├── globe/
-│   │   ├── GlobeVisualization.tsx  # 3D globe (globe.gl)
-│   │   └── GlobeOverlay.tsx        # HUD overlay (legend, tension, count)
-│   ├── ui/
-│   │   ├── TensionGauge.tsx    # SVG circular tension gauge
-│   │   ├── EventCard.tsx       # Event summary card
-│   │   ├── EventPanel.tsx      # Scrollable event list + filters
-│   │   ├── EventDetail.tsx     # Slide-in event detail modal
-│   │   ├── RegionPanel.tsx     # Regional tension list
-│   │   └── StatsBar.tsx        # Top stats bar with animated numbers
-│   └── layout/
-│       ├── Header.tsx          # App header with live status
-│       └── Sidebar.tsx         # Collapsible left sidebar
-├── hooks/
-│   ├── useGlobeData.ts         # Globe data fetcher with auto-refresh
-│   └── useEventFilter.ts       # Client-side event filtering/sorting
-├── services/globe-service.ts   # API client wrapper
-├── lib/
-│   ├── api.ts                  # Axios instance
-│   └── utils.ts                # Helpers + mock data generator
-└── types/index.ts              # All TypeScript types
-
-ml/
-├── models/
-│   ├── sentiment.py     # DistilBERT sentiment analyzer
-│   └── classifier.py    # BART-MNLI zero-shot classifier
-└── pipelines/
-    ├── news_pipeline.py       # Full ML processing pipeline
-    └── tension_calculator.py  # Regional tension score calculator
+│   ├── dashboard/
+│   │   ├── DashboardHeader.tsx
+│   │   ├── LiveEventsFeed.tsx
+│   │   ├── MacroRiskPanel.tsx
+│   │   └── RiskIndexPanel.tsx
+│   └── globe/
+│       ├── GlobeVisualization.tsx  3D globe (globe.gl + Three.js)
+│       └── index.ts
+└── hooks/
+    ├── useEventsPolling.ts
+    ├── useGlobalRisk.ts
+    └── usePredictions.ts
 ```
 
 ## Environment Variables
 
-| Variable               | Default                                      | Description                |
-|------------------------|----------------------------------------------|----------------------------|
-| `DATABASE_URL`         | `postgresql+asyncpg://postgres:postgres@localhost:5432/geopulse` | PostgreSQL connection URL |
-| `API_PREFIX`           | `/api/v1`                                    | API route prefix           |
-| `CORS_ORIGINS`         | `["http://localhost:3000"]`                  | Allowed CORS origins       |
-| `NEWS_API_KEY`         | (empty)                                      | Optional news API key      |
-| `ML_MODEL_NAME`        | `distilbert-base-uncased-finetuned-sst-2-english` | Sentiment model       |
-| `CLASSIFICATION_MODEL` | `facebook/bart-large-mnli`                   | Classification model       |
-| `NEXT_PUBLIC_API_URL`  | `http://localhost:8000/api/v1`               | Frontend API base URL      |
+| Variable           | Required | Description                                    |
+| ------------------ | -------- | ---------------------------------------------- |
+| `DATABASE_URL`     | Yes      | PostgreSQL connection (use `postgresql+asyncpg://` scheme) |
+| `ENVIRONMENT`      | No       | `development` or `production` (default: `development`) |
+| `NEXT_PUBLIC_API_URL` | No    | Frontend API base URL (default: `http://localhost:8000/api/v1`) |
 
-## Development
+## Makefile Commands
 
 ```bash
-# Run frontend in dev mode
-cd frontend && npm run dev
-
-# Run backend in dev mode
-cd backend && uvicorn main:app --reload
-
-# Run just the database
-docker compose up db -d
+make install        # Install all dependencies (Python venv + npm)
+make setup          # Full first-time setup (install + optional DB)
+make dev            # Run backend + frontend (starts DB if Docker available)
+make dev-backend    # Start FastAPI only
+make dev-frontend   # Start Next.js only
+make dev-db         # Start PostgreSQL via Docker
+make lint           # Run all linters
+make build          # Production build
+make check          # Full CI validation (imports + lint + build)
+make stop           # Stop all services
+make clean          # Stop + remove node_modules, venv, caches
+make docker-up      # Start full stack via Docker Compose
+make docker-down    # Stop Docker services
 ```
+
+## CI/CD
+
+GitHub Actions runs on every push to `main`/`master`/`develop` and on pull requests:
+
+- **Frontend job**: `npm ci` → `next lint` → `next build`
+- **Backend job**: `pip install` → syntax check → module import validation → FastAPI app load test
+
+## Deployment
+
+### Vercel (Frontend)
+
+1. Import the repository in Vercel
+2. Set root directory to `frontend`
+3. Add environment variable: `NEXT_PUBLIC_API_URL` = your backend URL
+
+### GCP / Railway / Render (Backend)
+
+1. Deploy `backend/` with the provided `Dockerfile`
+2. Set `DATABASE_URL` to your Supabase connection string
+3. Set `ENVIRONMENT=production`
 
 ## License
 

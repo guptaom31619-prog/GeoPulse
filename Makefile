@@ -3,7 +3,7 @@
        test-imports check docker-up docker-down docker-build docker-logs db-reset help
 
 PYTHON := $(shell command -v python3.13 2>/dev/null || command -v python3.12 2>/dev/null || command -v python3.11 2>/dev/null || echo python3)
-VENV   := backend/venv/bin
+VENV   := ./venv/bin
 
 # ─── Default ──────────────────────────────────────────────
 help: ## Show this help
@@ -28,7 +28,7 @@ dev-frontend: ## Start Next.js frontend only
 	cd frontend && npm run dev
 
 dev-backend: ## Start FastAPI backend only
-	cd backend && $(VENV)/python -m uvicorn main:app --reload --port 8000
+	cd backend && ./venv/bin/python -m uvicorn main:app --reload --port 8000
 
 dev-db: ## Start PostgreSQL via Docker
 	docker compose up db -d --wait
@@ -58,11 +58,7 @@ lint: lint-backend lint-frontend ## Run all linters
 lint-backend: ## Lint backend Python (import check + syntax)
 	@echo "\033[36m[Lint]\033[0m Backend..."
 	cd backend && $(VENV)/python -m py_compile main.py
-	cd backend && $(VENV)/python -c "\
-		import models; \
-		import routers; \
-		import services; \
-		print('  ✓ All backend modules import cleanly')"
+	cd backend && $(VENV)/python -c "import models; import routers; import services; print('  ✓ All backend modules import cleanly')"
 
 lint-frontend: ## Lint frontend TypeScript
 	@echo "\033[36m[Lint]\033[0m Frontend..."
@@ -78,31 +74,27 @@ build-frontend: ## Production build of Next.js frontend
 # ─── Validation (CI-friendly) ────────────────────────────
 test-imports: ## Verify all backend modules import without error
 	cd backend && $(VENV)/python -c "\
-		from models.database import Base; \
-		from models.article import NewsArticle; \
-		from models.news_event import NewsEvent; \
-		from models.geopolitical_index import GeopoliticalIndex; \
-		from models.narrative import NewsNarrative; \
-		from models.global_summary import GlobalSummary; \
-		from models.schemas import ( \
-			NarrativeListResponse, NarrativeResponse, \
-			SummaryResponse, PredictionResponse, \
-			GlobalRiskResponse, RegionGTIResponse, \
-		); \
-		from routers.health import router; \
-		from routers.events import router; \
-		from routers.news import router; \
-		from routers.risk import router; \
-		from routers.predictions import router; \
-		from routers.narratives import router; \
-		from routers.summary import router; \
-		from services.intelligence_summary import generate_intelligence_summary, get_latest_summary; \
-		from services.narrative_engine import detect_narratives, get_latest_narratives; \
-		from services.prediction_engine import run_prediction, get_latest_prediction; \
-		from services.tension_index import recalculate_gti, get_global_risk; \
-		from services.ai_pipeline import process_unprocessed_articles; \
-		from services.news_pipeline import run_ingestion; \
-		print('✓ All 7 routers, 6 services, 6 models, schemas — OK')"
+from models.database import Base;\
+from models.article import NewsArticle;\
+from models.news_event import NewsEvent;\
+from models.geopolitical_index import GeopoliticalIndex;\
+from models.narrative import NewsNarrative;\
+from models.global_summary import GlobalSummary;\
+from models.schemas import NarrativeListResponse, NarrativeResponse, SummaryResponse, PredictionResponse, GlobalRiskResponse, RegionGTIResponse;\
+from routers.health import router;\
+from routers.events import router;\
+from routers.news import router;\
+from routers.risk import router;\
+from routers.predictions import router;\
+from routers.narratives import router;\
+from routers.summary import router;\
+from services.intelligence_summary import generate_intelligence_summary, get_latest_summary;\
+from services.narrative_engine import detect_narratives, get_latest_narratives;\
+from services.prediction_engine import run_prediction, get_latest_prediction;\
+from services.tension_index import recalculate_gti, get_global_risk;\
+from services.ai_pipeline import process_unprocessed_articles;\
+from services.news_pipeline import run_ingestion;\
+print('All 7 routers, 6 services, 6 models, schemas — OK')"
 
 check: test-imports lint-frontend ## Full CI check (imports + lint + build)
 	@$(MAKE) build-frontend

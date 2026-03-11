@@ -1,5 +1,12 @@
-# Dependencies
-node_modules/
+# ─── Environment / Secrets ────────────────────
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+!backend/.env.example
+
+# ─── Python ──────────────────────────────────
 __pycache__/
 *.pyc
 *.pyo
@@ -7,55 +14,48 @@ __pycache__/
 dist/
 build/
 .eggs/
-
-# Environment
-.env
-.env.local
-.env.*.local
-*.env
-
-# Python virtual environments
 venv/
 .venv/
 env/
 
-# Next.js
+# ─── Node / Next.js ─────────────────────────
+node_modules/
 .next/
 out/
+tsconfig.tsbuildinfo
 
-# IDE
+# ─── ML models (large files) ────────────────
+backend/ml_models/*.joblib
+*.bin
+*.pt
+*.safetensors
+*.onnx
+
+# ─── IDE ─────────────────────────────────────
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 
-# OS
+# ─── OS ──────────────────────────────────────
 .DS_Store
 Thumbs.db
 
-# Docker
+# ─── Docker ──────────────────────────────────
 pgdata/
 
-# Testing
+# ─── Testing ─────────────────────────────────
 coverage/
 .coverage
 htmlcov/
 .pytest_cache/
 .nyc_output/
 
-# Logs
+# ─── Logs ────────────────────────────────────
 *.log
 npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 
-# ML models (large files)
-ml/models/*.bin
-ml/models/*.pt
-ml/models/*.safetensors
-backend/ml_models/*.joblib
-
-# Misc
+# ─── Misc ────────────────────────────────────
 *.bak
 *.tmp
