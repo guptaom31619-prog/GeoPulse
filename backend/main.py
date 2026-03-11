@@ -18,12 +18,15 @@ from routers.risk import router as risk_router
 from routers.predictions import router as predictions_router
 from routers.narratives import router as narratives_router
 from routers.summary import router as summary_router
+from routers.market import router as market_router
 from services.news_pipeline import run_ingestion
 from services.ai_pipeline import process_unprocessed_articles
 from services.tension_index import recalculate_gti
 from services.prediction_engine import run_prediction
 from services.narrative_engine import detect_narratives
 from services.intelligence_summary import generate_intelligence_summary
+from services.market_data import refresh_cache as refresh_market_cache
+from services.signal_engine import generate_signals
 
 logging.basicConfig(
     level=logging.INFO,
@@ -77,6 +80,20 @@ async def _scheduled_intelligence_summary():
         logger.exception("Scheduled intelligence summary failed")
 
 
+async def _scheduled_market_refresh():
+    try:
+        await refresh_market_cache()
+    except Exception:
+        logger.exception("Scheduled market refresh failed")
+
+
+async def _scheduled_signal_generation():
+    try:
+        await generate_signals()
+    except Exception:
+        logger.exception("Scheduled signal generation failed")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting GeoPulse API [%s]", settings.ENVIRONMENT)
@@ -110,8 +127,16 @@ async def lifespan(app: FastAPI):
             _scheduled_intelligence_summary, "interval", minutes=30, id="intelligence_summary",
             misfire_grace_time=180,
         )
+        scheduler.add_job(
+            _scheduled_market_refresh, "interval", minutes=5, id="market_refresh",
+            misfire_grace_time=60,
+        )
+        scheduler.add_job(
+            _scheduled_signal_generation, "interval", minutes=15, id="signal_generation",
+            misfire_grace_time=120,
+        )
         scheduler.start()
-        logger.info("Schedulers started (ingestion 10m, AI 10m, GTI 15m, predictions 30m, narratives 30m, summary 30m)")
+        logger.info("Schedulers started (ingestion 10m, AI 10m, GTI 15m, predictions 30m, narratives 30m, summary 30m, market 5m, signals 15m)")
         asyncio.create_task(run_ingestion())
 
     yield
@@ -144,6 +169,7 @@ app.include_router(risk_router, prefix=settings.API_PREFIX)
 app.include_router(predictions_router, prefix=settings.API_PREFIX)
 app.include_router(narratives_router, prefix=settings.API_PREFIX)
 app.include_router(summary_router, prefix=settings.API_PREFIX)
+app.include_router(market_router, prefix=settings.API_PREFIX)
 
 
 @app.get("/")

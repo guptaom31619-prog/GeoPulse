@@ -88,13 +88,17 @@ from routers.risk import router;\
 from routers.predictions import router;\
 from routers.narratives import router;\
 from routers.summary import router;\
+from routers.market import router;\
+from services.market_data import get_prices, get_candles;\
+from services.signal_engine import generate_signals, get_cached_signals;\
+from services.scenario_engine import run_scenario;\
 from services.intelligence_summary import generate_intelligence_summary, get_latest_summary;\
 from services.narrative_engine import detect_narratives, get_latest_narratives;\
 from services.prediction_engine import run_prediction, get_latest_prediction;\
 from services.tension_index import recalculate_gti, get_global_risk;\
 from services.ai_pipeline import process_unprocessed_articles;\
 from services.news_pipeline import run_ingestion;\
-print('All 7 routers, 6 services, 6 models, schemas — OK')"
+print('All 8 routers, 9 services, 6 models, schemas — OK')"
 
 check: test-imports lint-frontend ## Full CI check (imports + lint + build)
 	@$(MAKE) build-frontend

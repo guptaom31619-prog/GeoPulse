@@ -7,6 +7,9 @@ from services.tension_index import compute_gti, recalculate_gti, get_global_risk
 from services.prediction_engine import run_prediction, get_latest_prediction, train_model
 from services.narrative_engine import detect_narratives, get_latest_narratives
 from services.intelligence_summary import generate_intelligence_summary, get_latest_summary
+from services.market_data import get_prices, get_candles, refresh_cache
+from services.signal_engine import generate_signals, get_cached_signals
+from services.scenario_engine import run_scenario
 
 __all__ = [
     "MLService",
@@ -30,4 +33,10 @@ __all__ = [
     "get_latest_narratives",
     "generate_intelligence_summary",
     "get_latest_summary",
+    "get_prices",
+    "get_candles",
+    "refresh_cache",
+    "generate_signals",
+    "get_cached_signals",
+    "run_scenario",
 ]

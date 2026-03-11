@@ -158,3 +158,76 @@ class SummaryResponse(BaseModel):
     created_at: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# ── Market / Signals / Scenarios ──────────────────────────────────────────────
+
+class MarketPriceItem(BaseModel):
+    symbol: str
+    display: str
+    name: str
+    asset_class: str
+    price: float
+    change_pct: float
+
+
+class MarketPricesResponse(BaseModel):
+    assets: list[MarketPriceItem]
+
+
+class CandleData(BaseModel):
+    time: int
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: int = 0
+
+
+class CandleResponse(BaseModel):
+    symbol: str
+    display: str
+    candles: list[CandleData]
+
+
+class SignalItem(BaseModel):
+    symbol: str
+    display: str
+    name: str
+    asset_class: str
+    direction: str
+    confidence: float
+    uncertainty: float
+    price: float
+    change_pct: float
+    analysis: str
+    risk_factors: list[str]
+    sectors: list[str]
+    generated_at: str | None = None
+
+
+class SignalsResponse(BaseModel):
+    signals: list[SignalItem]
+
+
+class ScenarioRequest(BaseModel):
+    oil_shock: float = Field(0.0, ge=0, le=1)
+    rate_change: float = Field(0.0, ge=0, le=1)
+    escalation: float = Field(0.0, ge=0, le=1)
+    supply_chain: float = Field(0.0, ge=0, le=1)
+    cyber_threat: float = Field(0.0, ge=0, le=1)
+
+
+class ScenarioRegion(BaseModel):
+    region: str
+    original_gti: float
+    adjusted_gti: float
+    delta: float
+
+
+class ScenarioResponse(BaseModel):
+    original_global_gti: float
+    adjusted_global_gti: float
+    regions: list[ScenarioRegion]
+    sector_impact: dict[str, float]
+    scenarios_applied: dict[str, float]

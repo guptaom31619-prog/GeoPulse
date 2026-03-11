@@ -89,6 +89,10 @@ jobs:
           from routers.predictions import router
           from routers.narratives import router
           from routers.summary import router
+          from routers.market import router
+          from services.market_data import get_prices, get_candles
+          from services.signal_engine import generate_signals, get_cached_signals
+          from services.scenario_engine import run_scenario
           from services.intelligence_summary import generate_intelligence_summary
           from services.narrative_engine import detect_narratives
           from services.prediction_engine import run_prediction
