@@ -1,7 +1,10 @@
 -- ============================================================
--- GeoPulse — Supabase SQL Setup
--- Run this ONCE in the Supabase SQL Editor (Dashboard > SQL Editor > New Query)
+-- GeoPulse — Database Schema
+-- Used by Docker Compose (auto-applied on first db start)
+-- Also safe to run manually against PostgreSQL 16+
 -- ============================================================
+
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- 1. News articles (raw RSS ingestion)
 CREATE TABLE IF NOT EXISTS news_articles (
@@ -26,7 +29,7 @@ CREATE TABLE IF NOT EXISTS news_events (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 3. Geopolitical Tension Index (one row per region, upserted every 15 min)
+-- 3. Geopolitical Tension Index (one row per region)
 CREATE TABLE IF NOT EXISTS geopolitical_index (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     region VARCHAR(200) NOT NULL UNIQUE,
@@ -35,7 +38,7 @@ CREATE TABLE IF NOT EXISTS geopolitical_index (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- 4. Geopolitical events (legacy/manual events)
+-- 4. Geopolitical events (manual / globe markers)
 CREATE TABLE IF NOT EXISTS geopolitical_events (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     title VARCHAR(500) NOT NULL,
@@ -69,7 +72,7 @@ CREATE TABLE IF NOT EXISTS tension_indices (
     period VARCHAR(50) DEFAULT 'daily'
 );
 
--- 6. Detected geopolitical narratives (rebuilt every 30 min)
+-- 6. Detected geopolitical narratives
 CREATE TABLE IF NOT EXISTS news_narratives (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     title VARCHAR(500) NOT NULL,
@@ -90,38 +93,31 @@ CREATE TABLE IF NOT EXISTS global_summaries (
 -- Indexes
 -- ============================================================
 
--- news_articles
 CREATE INDEX IF NOT EXISTS idx_articles_published ON news_articles(published_at DESC);
 CREATE INDEX IF NOT EXISTS idx_articles_source ON news_articles(source);
 CREATE INDEX IF NOT EXISTS idx_articles_processed ON news_articles(processed) WHERE processed = FALSE;
 
--- news_events
 CREATE INDEX IF NOT EXISTS idx_news_events_article ON news_events(article_id);
 CREATE INDEX IF NOT EXISTS idx_news_events_type ON news_events(event_type);
 CREATE INDEX IF NOT EXISTS idx_news_events_risk ON news_events(risk_score DESC);
 CREATE INDEX IF NOT EXISTS idx_news_events_region ON news_events(region);
 CREATE INDEX IF NOT EXISTS idx_news_events_created ON news_events(created_at DESC);
 
--- geopolitical_index
 CREATE INDEX IF NOT EXISTS idx_gti_score ON geopolitical_index(gti_score DESC);
 CREATE INDEX IF NOT EXISTS idx_gti_region ON geopolitical_index(region);
 
--- geopolitical_events
 CREATE INDEX IF NOT EXISTS idx_events_region ON geopolitical_events(region);
 CREATE INDEX IF NOT EXISTS idx_events_category ON geopolitical_events(category);
 CREATE INDEX IF NOT EXISTS idx_events_event_date ON geopolitical_events(event_date DESC);
 CREATE INDEX IF NOT EXISTS idx_events_active ON geopolitical_events(is_active) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_events_coords ON geopolitical_events(latitude, longitude);
 
--- tension_indices
 CREATE INDEX IF NOT EXISTS idx_tension_region ON tension_indices(region);
 CREATE INDEX IF NOT EXISTS idx_tension_calculated ON tension_indices(calculated_at DESC);
 
--- news_narratives
 CREATE INDEX IF NOT EXISTS idx_narratives_created ON news_narratives(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_narratives_risk ON news_narratives(avg_risk_score DESC);
 
--- global_summaries
 CREATE INDEX IF NOT EXISTS idx_summaries_created ON global_summaries(created_at DESC);
 
 -- ============================================================

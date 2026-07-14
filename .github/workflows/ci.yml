@@ -11,7 +11,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # ── Frontend: lint + type-check + build ───────────────────
   frontend:
     name: Frontend (lint + build)
     runs-on: ubuntu-latest
@@ -36,8 +35,9 @@ jobs:
 
       - name: Type-check & build
         run: npx next build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
 
-  # ── Backend: import validation + syntax ───────────────────
   backend:
     name: Backend (imports + syntax)
     runs-on: ubuntu-latest
@@ -65,13 +65,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Syntax check (compile all .py files)
+      - name: Syntax check
         run: python -m compileall -q .
 
-      - name: Validate all module imports
+      - name: Validate module imports
         run: |
           python -c "
-          # Models (8)
           from models.database import Base
           from models.article import NewsArticle
           from models.event import GeopoliticalEvent
@@ -85,7 +84,6 @@ jobs:
               SummaryResponse, PredictionResponse,
               GlobalRiskResponse, RegionGTIResponse,
           )
-          # Routers (9)
           from routers.health import router
           from routers.events import router
           from routers.news import router
@@ -95,7 +93,6 @@ jobs:
           from routers.summary import router
           from routers.market import router
           from routers.globe import router
-          # Services (12)
           from services.market_data import get_prices, get_candles
           from services.signal_engine import generate_signals, get_cached_signals
           from services.scenario_engine import run_scenario
@@ -108,14 +105,15 @@ jobs:
           from services.ml_service import MLService
           from services.news_service import NewsService
           from services.tension_service import TensionService
-          print('All 9 routers, 12 services, 8 models, schemas — OK')
+          print('All routers, services, models, schemas — OK')
           "
 
       - name: Validate FastAPI app loads
         run: |
           python -c "
+          from fastapi.routing import APIRoute
           from main import app
-          routes = [r.path for r in app.routes]
+          routes = [r.path for r in app.routes if isinstance(r, APIRoute)]
           assert any('/health' in r for r in routes), 'Health route missing'
-          print(f'App loaded: {len(routes)} routes registered')
+          print(f'App loaded: {len(routes)} API routes registered')
           "
