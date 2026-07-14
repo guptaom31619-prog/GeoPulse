@@ -111,9 +111,9 @@ jobs:
       - name: Validate FastAPI app loads
         run: |
           python -c "
-          from fastapi.routing import APIRoute
           from main import app
-          routes = [r.path for r in app.routes if isinstance(r, APIRoute)]
-          assert any('/health' in r for r in routes), 'Health route missing'
-          print(f'App loaded: {len(routes)} API routes registered')
+          assert app.title == 'GeoPulse API'
+          paths = list(app.openapi()['paths'].keys())
+          assert any('/health' in p for p in paths), f'Health route missing. Paths: {paths}'
+          print(f'App loaded: {len(paths)} OpenAPI paths registered')
           "
